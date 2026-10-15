@@ -23,9 +23,12 @@ import {
   MonitorPlay
 } from 'lucide-react';
 
+import featherImg from './src/assets/PiyaFeather.png';
 import featherCleanImg from './src/assets/PiyaFeatherClean.png';
+import textWhiteImg from './src/assets/PiyaTextWhite.png';
 import textImg from './src/assets/PiyaText.png';
 import logoAlpha from './src/assets/PiyaLogoAlpha.png';
+import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
 
 // Custom YouTube SVG
 const YoutubeIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
@@ -597,15 +600,15 @@ const channels = [
 
 export const App: React.FC = () => {
   const [lang, setLang] = useState<Language>('tr');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
   const [formSent, setFormSent] = useState(false);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
 
   const t = translations[lang];
+  const featherSrc = featherImg || '/PiyaFeather.png';
   const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.png';
-  const textSrc = textImg || '/PiyaText.png';
+  const textSrc = textWhiteImg || textImg || '/PiyaTextWhite.png';
   const logoSrc = logoAlpha || '/PiyaLogoAlpha.png';
 
   useEffect(() => {
@@ -684,12 +687,12 @@ export const App: React.FC = () => {
             <motion.div 
               whileHover={{ scale: 1.06, rotate: 2 }}
               whileTap={{ scale: 0.96 }}
-              className="relative p-1 rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-amber-500/20 to-purple-500/20 border border-white/10 shadow-lg shadow-cyan-500/10"
+              className="relative p-1.5 rounded-2xl bg-white shadow-lg shadow-white/20 border border-white/80 flex items-center justify-center transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
             >
               <img 
-                src={logoSrc} 
+                src={featherSrc} 
                 alt="Piya Studio Logo" 
-                className="h-11 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:drop-shadow-[0_0_12px_rgba(6,182,212,0.6)]" 
+                className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
               />
               <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#080c14] animate-pulse" />
             </motion.div>
@@ -709,16 +712,8 @@ export const App: React.FC = () => {
             </div>
           </a>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8">
-            <div className="flex gap-7 text-xs font-semibold uppercase tracking-wider text-slate-300">
-              <a href="#about" className="hover:text-cyan-400 transition-colors py-1">{t.nav.about}</a>
-              <a href="#content" className="hover:text-cyan-400 transition-colors py-1">{t.nav.content}</a>
-              <a href="#pipeline" className="hover:text-cyan-400 transition-colors py-1">{t.nav.pipeline}</a>
-              <a href="#services" className="hover:text-cyan-400 transition-colors py-1">{t.nav.services}</a>
-              <a href="#contact" className="hover:text-cyan-400 transition-colors py-1">{t.nav.contact}</a>
-            </div>
-
+          {/* Minimal Desktop Navigation: Multilingual Selector + Contact Button */}
+          <div className="hidden sm:flex items-center gap-5">
             {/* Multilingual Selector Pills with Oak Acorn for Zazaki (ZA) */}
             <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1 shadow-inner backdrop-blur-md">
               <div className="px-2 text-slate-400 flex items-center gap-1">
@@ -754,11 +749,10 @@ export const App: React.FC = () => {
               <span>{t.hero.contactCta}</span>
               <ChevronRight size={14} />
             </a>
-          </nav>
+          </div>
 
-          {/* Mobile Right Bar: Language pill + Hamburger */}
-          <div className="flex items-center gap-3 lg:hidden">
-            {/* Compact Mobile Language Dropdown */}
+          {/* Minimal Mobile Bar: Language Selector + Quick Contact */}
+          <div className="flex sm:hidden items-center gap-2.5">
             <div className="relative">
               <select
                 value={lang}
@@ -774,109 +768,23 @@ export const App: React.FC = () => {
               <Globe size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
             </div>
 
-            <button 
-              className="p-2 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle Navigation Menu"
+            <a
+              href="#contact"
+              className="p-2 rounded-full bg-white/10 text-white hover:bg-cyan-500 hover:text-black transition-colors"
+              title={t.hero.contactCta}
             >
-              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
+              <Send size={15} />
+            </a>
           </div>
         </div>
       </header>
-
-      {/* =========================================================
-          MOBILE OVERLAY MENU
-      ========================================================= */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-40 bg-[#080c14]/98 backdrop-blur-2xl flex flex-col justify-between pt-28 pb-10 px-8 lg:hidden"
-          >
-            <div className="flex flex-col gap-6 text-xl font-semibold">
-              <a 
-                href="#about" 
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/10 hover:text-cyan-400"
-              >
-                <span>{t.nav.about}</span>
-                <ChevronRight size={18} className="text-slate-500" />
-              </a>
-              <a 
-                href="#content" 
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/10 hover:text-cyan-400"
-              >
-                <span>{t.nav.content}</span>
-                <ChevronRight size={18} className="text-slate-500" />
-              </a>
-              <a 
-                href="#pipeline" 
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/10 hover:text-cyan-400"
-              >
-                <span>{t.nav.pipeline}</span>
-                <ChevronRight size={18} className="text-slate-500" />
-              </a>
-              <a 
-                href="#services" 
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/10 hover:text-cyan-400"
-              >
-                <span>{t.nav.services}</span>
-                <ChevronRight size={18} className="text-slate-500" />
-              </a>
-              <a 
-                href="#contact" 
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/10 hover:text-cyan-400"
-              >
-                <span>{t.nav.contact}</span>
-                <ChevronRight size={18} className="text-slate-500" />
-              </a>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <span className="text-xs uppercase font-mono tracking-widest text-slate-400">Dil Seçeneği / Ziman / Language</span>
-              <div className="grid grid-cols-2 gap-2">
-                {languages.map(l => (
-                  <button 
-                    key={l.code}
-                    onClick={() => { setLang(l.code); setIsMenuOpen(false); }}
-                    className={`px-3 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between border ${
-                      lang === l.code 
-                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 font-bold' 
-                        : 'bg-white/5 text-slate-300 border-white/10'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      {l.isAcorn ? (
-                        <span className="inline-flex items-center scale-125">
-                          <AcornIcon className="w-4 h-4" />
-                        </span>
-                      ) : (
-                        <span>{l.flag}</span>
-                      )}
-                      <span>{l.label} ({l.displayCode})</span>
-                    </span>
-                    {lang === l.code && <CheckCircle2 size={16} className="text-cyan-400" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <main className="relative z-10">
         
         {/* =========================================================
             HERO SECTION WITH PROMINENT ANIMATED LOGO
         ========================================================= */}
-        <section className="relative min-h-screen flex items-center justify-center pt-32 pb-20 px-5 sm:px-8">
+        <section className="relative min-h-screen flex items-center justify-center pt-20 sm:pt-24 pb-16 px-5 sm:px-8">
           <div className="max-w-6xl mx-auto w-full flex flex-col items-center text-center">
             
             {/* Top Technology Badge */}
@@ -884,145 +792,42 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass-panel border border-cyan-500/30 text-xs sm:text-sm font-mono text-cyan-300 mb-8 shadow-lg shadow-cyan-500/10"
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/10 text-xs sm:text-sm font-sans text-slate-200 mb-4 sm:mb-5 shadow-lg shadow-black/40 hover:border-cyan-500/30 transition-colors"
             >
-              <Sparkles size={16} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>{t.hero.badge}</span>
+              <Sparkles size={15} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
+              <span className="tracking-wide font-medium">{t.hero.badge}</span>
             </motion.div>
 
             {/* ====================================================
-                CENTERPIECE: ELASTIC PEACOCK FEATHER + FIXED STATIC TEXT + NATIVE PARTICLES SLIDING LEFT
+                CINEMATIC CENTERPIECE: 3D FLOATING & TILT, AMBIENT PULSE, NEON WAVE & DIGITAL PIXEL STREAM
             ==================================================== */}
-            <div className="relative mb-14 flex flex-col items-center select-none cursor-pointer">
-              {/* Soft Atmospheric Glow Behind Feather (No rectangular card box) */}
-              <div className="absolute top-6 w-[420px] sm:w-[560px] h-[360px] sm:h-[460px] rounded-full bg-gradient-to-tr from-cyan-500/30 via-amber-500/20 to-purple-600/30 blur-3xl opacity-80 pointer-events-none animate-glow-pulse" />
-              <div className="absolute top-16 w-[240px] h-[240px] rounded-full bg-cyan-400/25 blur-2xl pointer-events-none" />
+            <HeroCinematicLogo
+              featherCleanSrc={featherCleanSrc}
+              textSrc={textSrc}
+              nativeParticles={LOGO_NATIVE_PARTICLES}
+            />
 
-              {/* Logo Presentation Container: Feather & Ground-Parallel Stream */}
-              <div className="relative w-48 sm:w-60 md:w-72">
-                {/* 1. THE PEACOCK FEATHER: Root stem 100% pinned/anchored at base (53% 99%), feather body sways gently */}
-                <motion.div
-                  animate={{
-                    rotate: [-1.8, 1.8, -1.8],
-                    skewX: [-1.1, 1.1, -1.1],
-                    scaleY: [1, 1.01, 1]
-                  }}
-                  transition={{
-                    duration: 4.8,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                  style={{
-                    transformOrigin: "53% 99%"
-                  }}
-                  whileHover={{ scale: 1.03 }}
-                  className="relative w-full h-auto"
-                >
-                  {/* Pure Clean Feather Graphic with subtle organic glow and periodic cyber-glitch (anchored at stem root) */}
-                  <img 
-                    src={featherCleanSrc} 
-                    alt="Piya Studio Peacock Feather Animation" 
-                    className="w-full h-auto object-contain animate-feather-glitch transition-all duration-300 hover:brightness-[1.25] hover:saturate-[1.35]"
-                    style={{ transformOrigin: "53% 99%" }}
-                  />
-                </motion.div>
-
-                {/* 2. THE EXACT LOGO PARTICLES: STRICTLY PARALLEL TO GROUND (Yere paralel, zero vertical tilt, flowing left like original logo) */}
-                <svg
-                  viewBox="0 0 328 348"
-                  className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    {/* Subtle Cyberpunk RGB Glitch Filter for Particles (Chromatic Aberration) */}
-                    <filter id="cyberGlitchGlow" x="-30%" y="-30%" width="160%" height="160%">
-                      <feDropShadow dx="-1.2" dy="0" stdDeviation="0.4" floodColor="#06b6d4" floodOpacity="0.75" />
-                      <feDropShadow dx="1.2" dy="0" stdDeviation="0.4" floodColor="#ec4899" floodOpacity="0.65" />
-                    </filter>
-                  </defs>
-
-                  {LOGO_NATIVE_PARTICLES.map((p) => (
-                    <motion.g
-                      key={p.id}
-                      initial={{ x: 0, opacity: 0 }}
-                      animate={{
-                        x: [
-                          0,
-                          p.distanceX * 0.2,
-                          p.distanceX * 0.45 + (p.id % 2 === 0 ? 1 : -1),
-                          p.distanceX * 0.72,
-                          p.distanceX * 0.88,
-                          p.distanceX
-                        ],
-                        y: 0, // STRICTLY PARALLEL TO GROUND (NO VERTICAL BOBBING OR TILT)
-                        opacity: [0.7, 1, 0.9, 0.55, 0.2, 0],
-                      }}
-                      transition={{
-                        duration: p.duration,
-                        repeat: Infinity,
-                        delay: p.delay,
-                        ease: "easeInOut",
-                        times: [0, 0.2, 0.45, 0.72, 0.88, 1]
-                      }}
-                    >
-                      <motion.rect
-                        x={p.x}
-                        y={p.y}
-                        width={p.width}
-                        height={p.height}
-                        rx={p.rx}
-                        fill={p.color}
-                        filter="url(#cyberGlitchGlow)"
-                        animate={{
-                          // Uzaklaştıkça uzamamalı, tam tersine uzunlar ve tüm partiküller gittikçe kısalıp küçülmeli
-                          scaleX: [1, 0.88, 0.62, 0.35, 0.12, 0],
-                          scaleY: [1, 0.94, 0.78, 0.52, 0.22, 0],
-                        }}
-                        transition={{
-                          duration: p.duration,
-                          repeat: Infinity,
-                          delay: p.delay,
-                          ease: "easeInOut",
-                          times: [0, 0.2, 0.45, 0.72, 0.88, 1]
-                        }}
-                        style={{
-                          transformOrigin: `${p.x + p.width / 2}px ${p.y + p.height / 2}px`
-                        }}
-                      />
-                    </motion.g>
-                  ))}
-                </svg>
-              </div>
-
-              {/* 2. THE TEXT 'PIYA STUDIO ANIMATION': 100% STATIC & ROCK-SOLID (NO BOUNCING, NO BOBBING) */}
-              <div className="relative z-10 -mt-2 sm:-mt-3">
-                <img 
-                  src={textSrc} 
-                  alt="piya studio animation" 
-                  className="w-48 sm:w-60 md:w-72 h-auto object-contain filter drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] brightness-[1.15] contrast-[1.1]"
-                />
-              </div>
-            </div>
-
-            {/* Main Headline */}
+            {/* Main Headline with Balanced Color Harmony */}
             <motion.h1 
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight max-w-4xl leading-[1.1] mb-6"
+              className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight max-w-4xl leading-[1.12] mb-6 drop-shadow-sm"
             >
-              {t.hero.title}{' '}
-              <span className="text-gradient-peacock block sm:inline">
+              <span className="text-white">
+                {t.hero.title}{' '}
+              </span>
+              <span className="text-gradient-peacock block sm:inline drop-shadow-[0_0_30px_rgba(6,182,212,0.35)]">
                 {t.hero.highlight}
               </span>
             </motion.h1>
 
-            {/* Subtitle */}
+            {/* Subtitle with Refined Contrast & Readability */}
             <motion.p 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="text-base sm:text-xl text-slate-300 font-normal max-w-2xl mx-auto leading-relaxed mb-10"
+              className="text-base sm:text-lg md:text-xl text-slate-300 font-normal max-w-2xl mx-auto leading-relaxed mb-10 antialiased"
             >
               {t.hero.subtitle}
             </motion.p>
@@ -1208,12 +1013,12 @@ export const App: React.FC = () => {
                     <motion.div
                       animate={{ y: [0, -8, 0] }}
                       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                      className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 mb-4"
+                      className="p-4 rounded-2xl bg-white shadow-xl shadow-white/10 border border-white/90 mb-4"
                     >
                       <img 
                         src={logoSrc} 
                         alt="Piya Studio Emblem" 
-                        className="w-36 h-auto object-contain drop-shadow-[0_4px_12px_rgba(6,182,212,0.3)]"
+                        className="w-32 h-auto object-contain"
                       />
                     </motion.div>
                     <h4 className="text-xl font-bold text-white tracking-wide">PIYA STUDIO</h4>
@@ -1643,12 +1448,12 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-4">
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.05 }}
-                className="p-1.5 rounded-2xl bg-white/5 border border-white/10"
+                className="p-1.5 rounded-2xl bg-white shadow-md shadow-white/15 border border-white/80"
               >
                 <img 
-                  src={logoSrc} 
+                  src={featherSrc} 
                   alt="Piya Studio Logo" 
-                  className="h-12 w-auto object-contain"
+                  className="h-10 sm:h-11 w-auto object-contain"
                 />
               </motion.div>
               <div className="flex flex-col">

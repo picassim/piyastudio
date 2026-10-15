@@ -56,7 +56,7 @@ body {
 
 /* Glowing text gradients */
 .text-gradient-peacock {
-  background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 30%, #fbbf24 70%, #f97316 100%);
+  background: linear-gradient(135deg, #00f2fe 0%, #38bdf8 35%, #2dd4bf 70%, #34d399 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

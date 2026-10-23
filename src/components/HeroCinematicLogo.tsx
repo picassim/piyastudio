@@ -52,6 +52,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(true);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 1024;
@@ -85,46 +86,40 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     mouseY.set(0);
   };
 
-  // Detect screen changes & run the extra background Canvas only on Desktop (paused when off-screen)
+  // High-performance Canvas for Digital Pixel Stream + Neon Sine Wave
+  // Optimized on Mobile & Tablet (no software shadowBlur, 1x DPR, fewer pixels, 30fps throttle, auto-pause offscreen)
   useEffect(() => {
-    const checkMobile = () =>
-      window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 1024;
-
-    const initialMobile = checkMobile();
-    setIsMobileOrTablet(initialMobile);
-
-    // On mobile & tablet, skip the extra background Canvas 60fps loop so the SVG feather particles run at locked 60fps without stutter
-    if (initialMobile) {
-      const onResizeMobile = () => setIsMobileOrTablet(checkMobile());
-      window.addEventListener('resize', onResizeMobile);
-      return () => window.removeEventListener('resize', onResizeMobile);
-    }
-
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let animationFrameId: number | null = null;
-    let isVisible = true;
-    let width = (canvas.width = 680);
-    let height = (canvas.height = 460);
+    let visible = true;
+    let mobileMode =
+      window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 1024;
+
+    let width = (canvas.width = mobileMode ? 420 : 680);
+    let height = (canvas.height = mobileMode ? 290 : 460);
 
     const handleResize = () => {
-      const mobileNow = checkMobile();
-      setIsMobileOrTablet(mobileNow);
-      if (mobileNow || !canvas) return;
+      if (!canvas) return;
+      mobileMode =
+        window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 1024;
+      setIsMobileOrTablet(mobileMode);
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = canvas.width = Math.max(rect.width * dpr, 680);
-      height = canvas.height = Math.max(rect.height * dpr, 460);
+      // 1x DPR on mobile/tablet to reduce pixel fill rate by 4x; up to 2x on desktop
+      const dpr = mobileMode ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.width = Math.max(Math.round(rect.width * dpr), mobileMode ? 380 : 680);
+      height = canvas.height = Math.max(Math.round(rect.height * dpr), mobileMode ? 260 : 460);
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
+    // 14 lightweight pixels on mobile/tablet vs 42 on desktop
     const pixels: DigitalPixel[] = [];
-    const count = 26;
+    const count = mobileMode ? 14 : 42;
 
     const createPixel = (initialScatter = false): DigitalPixel => {
       const spawnX = (width * 0.44) + (Math.random() * (width * 0.22) - (width * 0.12));
@@ -136,12 +131,12 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       return {
         x: initialScatter ? spawnX - Math.random() * (width * 0.35) : spawnX,
         y: initialScatter ? spawnY - Math.random() * (height * 0.25) : spawnY,
-        size: 3 + Math.random() * 4,
+        size: mobileMode ? 2.5 + Math.random() * 3 : 3 + Math.random() * 4.5,
         vx: -(0.45 + Math.random() * 0.75),
         vy: -(0.15 + Math.random() * 0.35),
         color: PIXEL_PALETTE[Math.floor(Math.random() * PIXEL_PALETTE.length)],
         alpha: 0,
-        maxAlpha: 0.4 + Math.random() * 0.5,
+        maxAlpha: mobileMode ? 0.38 + Math.random() * 0.42 : 0.4 + Math.random() * 0.55,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.03,
         life: initialLife,
@@ -154,32 +149,53 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     }
 
     let time = 0;
+    let frameSkip = 0;
 
     const render = () => {
-      if (!isVisible) {
+      if (!visible) {
         animationFrameId = null;
         return;
       }
 
-      time += 0.022;
+      // Throttle canvas to 30fps on mobile/tablet to cut CPU usage in half while keeping smooth motion
+      if (mobileMode) {
+        frameSkip = (frameSkip + 1) % 2;
+        if (frameSkip !== 0) {
+          animationFrameId = requestAnimationFrame(render);
+          return;
+        }
+      }
+
+      const speedMult = mobileMode ? 2 : 1;
+      time += 0.022 * speedMult;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. NEON SINE WAVE (Desktop)
+      // 1. NEON SINE WAVE (Zero shadowBlur on mobile/tablet to prevent CPU software fallback)
       const waveCenterY = height * 0.48;
-      const waves = [
-        { color: '#00f2fe', alpha: 0.34, freq: 0.012, speed: 1.1, amp: 14, lineWidth: 1.5 },
-        { color: '#a18cd1', alpha: 0.26, freq: 0.018, speed: -0.9, amp: 18, lineWidth: 1.2 },
-        { color: '#ff9a44', alpha: 0.2, freq: 0.009, speed: 1.4, amp: 11, lineWidth: 1.0 }
-      ];
+      const waves = mobileMode
+        ? [
+            { color: '#00f2fe', alpha: 0.3, freq: 0.014, speed: 1.1, amp: 10, lineWidth: 1.3 },
+            { color: '#a18cd1', alpha: 0.22, freq: 0.02, speed: -0.9, amp: 13, lineWidth: 1.0 }
+          ]
+        : [
+            { color: '#00f2fe', alpha: 0.35, freq: 0.012, speed: 1.1, amp: 14, lineWidth: 1.6 },
+            { color: '#a18cd1', alpha: 0.28, freq: 0.018, speed: -0.9, amp: 18, lineWidth: 1.2 },
+            { color: '#ff9a44', alpha: 0.22, freq: 0.009, speed: 1.4, amp: 11, lineWidth: 1.0 }
+          ];
 
+      const stepX = mobileMode ? 12 : 6;
       waves.forEach((w) => {
         ctx.save();
         ctx.beginPath();
         ctx.strokeStyle = w.color;
         ctx.lineWidth = w.lineWidth;
         ctx.globalAlpha = w.alpha;
+        if (!mobileMode) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = w.color;
+        }
 
-        for (let x = 0; x <= width; x += 8) {
+        for (let x = 0; x <= width; x += stepX) {
           const edgeFade = Math.sin((x / width) * Math.PI);
           const y = waveCenterY + Math.sin(x * w.freq + time * w.speed) * w.amp * edgeFade;
           if (x === 0) {
@@ -192,13 +208,12 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         ctx.restore();
       });
 
-      // 2. DIGITAL PIXEL STREAM (Desktop)
+      // 2. DIGITAL PIXEL STREAM (Fast non-blurred draw on mobile/tablet, full glow on desktop)
       for (let i = 0; i < pixels.length; i++) {
         const p = pixels[i];
-        p.life++;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rotation += p.rotSpeed;
+        p.life += speedMult;
+        p.x += p.vx * speedMult;
+        p.y += p.vy * speedMult;
 
         const progress = p.life / p.maxLife;
         if (progress < 0.2) {
@@ -207,17 +222,27 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
           p.alpha = (1 - (progress - 0.2) / 0.8) * p.maxAlpha;
         }
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        if (mobileMode) {
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        } else {
+          p.rotation += p.rotSpeed;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
 
-        ctx.fillStyle = '#ffffff';
-        ctx.globalAlpha = Math.max(0, p.alpha * 0.65);
-        ctx.fillRect(-p.size / 4, -p.size / 4, p.size / 2, p.size / 2);
-        ctx.restore();
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = Math.max(0, p.alpha * 0.7);
+          ctx.fillRect(-p.size / 4, -p.size / 4, p.size / 2, p.size / 2);
+          ctx.restore();
+        }
 
         if (p.life >= p.maxLife || p.x < width * 0.05 || p.y < height * 0.05) {
           pixels[i] = createPixel(false);
@@ -227,12 +252,13 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       animationFrameId = requestAnimationFrame(render);
     };
 
-    // Pause Canvas when Hero section is scrolled out of view
+    // Pause both Canvas and SVG animations when the Hero logo is scrolled out of view
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        isVisible = entry ? entry.isIntersecting : true;
-        if (isVisible && animationFrameId === null) {
+        visible = entry ? entry.isIntersecting : true;
+        setIsInView(visible);
+        if (visible && animationFrameId === null) {
           animationFrameId = requestAnimationFrame(render);
         }
       },
@@ -252,9 +278,9 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     };
   }, []);
 
-  // On mobile/tablet, use 16 well-distributed native particles (keeps the full wavy organic stream with half the DOM nodes)
-  const activeParticles = isMobileOrTablet
-    ? nativeParticles.filter((_, idx) => idx % 2 === 0 || idx < 3)
+  // On mobile/tablet, render 18 representative native particles (preserving the exact look & colors while halving DOM/JS load)
+  const displayedParticles = isMobileOrTablet
+    ? nativeParticles.filter((_, idx) => idx % 3 !== 2)
     : nativeParticles;
 
   return (
@@ -267,15 +293,15 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       style={isMobileOrTablet ? undefined : { perspective: 1100 }}
     >
       {/* ========================================================
-          AMBIENT GLOW (Zero-Blur Static Radial Gradient on Mobile/Tablet, Breathing on Desktop)
+          AMBIENT GLOW (Static Zero-Blur Gradient on Mobile/Tablet, Breathing on Desktop)
       ======================================================== */}
       {isMobileOrTablet ? (
         <div
-          className="absolute top-2 w-[300px] sm:w-[420px] h-[250px] sm:h-[340px] rounded-full pointer-events-none -z-10"
+          className="absolute top-4 w-[320px] sm:w-[460px] h-[260px] sm:h-[350px] rounded-full pointer-events-none -z-10"
           style={{
             background: isLightMode
-              ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.16) 0%, rgba(161,140,209,0.09) 45%, transparent 72%)'
-              : 'radial-gradient(ellipse at center, rgba(0,242,254,0.24) 0%, rgba(161,140,209,0.14) 45%, transparent 72%)'
+              ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.16) 0%, rgba(161,140,209,0.10) 45%, transparent 75%)'
+              : 'radial-gradient(ellipse at center, rgba(0,242,254,0.26) 0%, rgba(161,140,209,0.16) 45%, transparent 75%)'
           }}
         />
       ) : (
@@ -290,7 +316,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               repeat: Infinity,
               ease: 'easeInOut'
             }}
-            className="absolute top-4 w-[620px] h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
+            className="absolute top-4 w-[340px] sm:w-[500px] lg:w-[620px] h-[280px] sm:h-[380px] lg:h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
             style={{
               background: isLightMode
                 ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.18) 0%, rgba(161,140,209,0.12) 42%, rgba(255,154,68,0.1) 68%, transparent 82%)'
@@ -308,7 +334,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               repeat: Infinity,
               ease: 'easeInOut'
             }}
-            className="absolute top-12 w-[320px] h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
+            className="absolute top-12 w-[220px] sm:w-[280px] lg:w-[320px] h-[220px] sm:h-[280px] lg:h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
             style={{
               background: isLightMode
                 ? 'radial-gradient(circle, rgba(6,182,212,0.25) 0%, rgba(79,172,254,0.18) 45%, rgba(161,140,209,0.12) 70%, transparent 85%)'
@@ -319,24 +345,24 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       )}
 
       {/* ========================================================
-          CANVAS: DIGITAL PIXEL STREAM & NEON SINE SOUND WAVE (Desktop Only)
+          CANVAS: DIGITAL PIXEL STREAM & NEON SINE SOUND WAVE
       ======================================================== */}
-      {!isMobileOrTablet && (
-        <div className="absolute inset-0 -top-8 flex items-center justify-center pointer-events-none -z-10 overflow-visible">
-          <canvas
-            ref={canvasRef}
-            className="w-[760px] h-[460px] object-contain opacity-95"
-          />
-        </div>
-      )}
+      <div className="absolute inset-0 -top-8 flex items-center justify-center pointer-events-none -z-10 overflow-visible">
+        <canvas
+          ref={canvasRef}
+          className="w-[380px] sm:w-[580px] lg:w-[760px] h-[270px] sm:h-[380px] lg:h-[460px] object-contain opacity-95"
+        />
+      </div>
 
       {/* ========================================================
-          FLOATING & INTERACTIVE CONTAINER
+          3D FLOATING & INTERACTIVE TILT CONTAINER
       ======================================================== */}
       <motion.div
-        animate={{
-          y: isMobileOrTablet ? [-4, 4, -4] : [-7, 7, -7]
-        }}
+        animate={
+          isInView
+            ? { y: isMobileOrTablet ? [-4, 4, -4] : [-7, 7, -7] }
+            : undefined
+        }
         transition={{
           duration: 5.6,
           repeat: Infinity,
@@ -359,13 +385,15 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
           {/* 1. THE PEACOCK FEATHER: Root stem anchored at base (53% 99%) */}
           <motion.div
             animate={
-              isMobileOrTablet
-                ? { rotate: [-1.3, 1.3, -1.3] }
-                : {
-                    rotate: [-1.8, 1.8, -1.8],
-                    skewX: [-1.1, 1.1, -1.1],
-                    scaleY: [1, 1.01, 1]
-                  }
+              !isInView
+                ? undefined
+                : isMobileOrTablet
+                  ? { rotate: [-1.2, 1.2, -1.2] }
+                  : {
+                      rotate: [-1.8, 1.8, -1.8],
+                      skewX: [-1.1, 1.1, -1.1],
+                      scaleY: [1, 1.01, 1]
+                    }
             }
             transition={{
               duration: 4.8,
@@ -394,7 +422,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
             />
           </motion.div>
 
-          {/* 2. THE ORIGINAL NATIVE LOGO PARTICLES: Wavy & stretchy, GPU-friendly on mobile/tablet */}
+          {/* 2. THE ORIGINAL NATIVE LOGO PARTICLES (No heavy 3-pass SVG drop-shadow filter on mobile/tablet) */}
           <svg
             viewBox="0 0 328 348"
             className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
@@ -410,52 +438,53 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               </defs>
             )}
 
-            {activeParticles.map((p) => (
-              <motion.rect
-                key={p.id}
-                x={p.x}
-                y={p.y}
-                width={p.width}
-                height={p.height}
-                rx={p.rx}
-                fill={p.color}
-                filter={isMobileOrTablet ? undefined : 'url(#cyberGlitchGlow)'}
-                initial={{ x: 0, y: 0, opacity: 0, scale: 0.9 }}
-                animate={
-                  isMobileOrTablet
-                    ? {
-                        x: [0, p.distanceX * 0.45, p.distanceX * 0.8, p.distanceX],
-                        y: [0, p.wave1, p.wave2 * 0.8, 0],
-                        opacity: [0.75, 1, 0.5, 0],
-                        scaleX: [1, p.stretch, 0.5, 0],
-                        scaleY: [1, 0.9, 0.45, 0]
-                      }
-                    : {
-                        x: [
-                          0,
-                          p.distanceX * 0.2,
-                          p.distanceX * 0.45 + p.glitchX,
-                          p.distanceX * 0.72,
-                          p.distanceX * 0.88,
-                          p.distanceX
-                        ],
-                        y: [0, p.wave1, p.wave2, p.wave3, p.wave1 * 0.6, 0],
-                        opacity: [0.7, 1, 0.9, 0.55, 0.2, 0],
-                        scaleX: [1, p.stretch, 0.75, 0.42, 0.15, 0],
-                        scaleY: [1, 0.92, 0.8, 0.52, 0.22, 0]
-                      }
-                }
-                transition={{
-                  duration: p.duration,
-                  repeat: Infinity,
-                  delay: p.delay,
-                  ease: 'easeInOut'
-                }}
-                style={{
-                  transformOrigin: `${p.x + p.width / 2}px ${p.y + p.height / 2}px`
-                }}
-              />
-            ))}
+            {isInView &&
+              displayedParticles.map((p) => (
+                <motion.rect
+                  key={p.id}
+                  x={p.x}
+                  y={p.y}
+                  width={p.width}
+                  height={p.height}
+                  rx={p.rx}
+                  fill={p.color}
+                  filter={isMobileOrTablet ? undefined : 'url(#cyberGlitchGlow)'}
+                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.9 }}
+                  animate={
+                    isMobileOrTablet
+                      ? {
+                          x: [0, p.distanceX * 0.45, p.distanceX],
+                          y: [0, p.wave1, 0],
+                          opacity: [0.75, 1, 0],
+                          scaleX: [1, p.stretch, 0],
+                          scaleY: [1, 0.85, 0]
+                        }
+                      : {
+                          x: [
+                            0,
+                            p.distanceX * 0.2,
+                            p.distanceX * 0.45 + p.glitchX,
+                            p.distanceX * 0.72,
+                            p.distanceX * 0.88,
+                            p.distanceX
+                          ],
+                          y: [0, p.wave1, p.wave2, p.wave3, p.wave1 * 0.6, 0],
+                          opacity: [0.7, 1, 0.9, 0.55, 0.2, 0],
+                          scaleX: [1, p.stretch, 0.75, 0.42, 0.15, 0],
+                          scaleY: [1, 0.92, 0.8, 0.52, 0.22, 0]
+                        }
+                  }
+                  transition={{
+                    duration: isMobileOrTablet ? p.duration * 1.15 : p.duration,
+                    repeat: Infinity,
+                    delay: p.delay,
+                    ease: 'easeInOut'
+                  }}
+                  style={{
+                    transformOrigin: `${p.x + p.width / 2}px ${p.y + p.height / 2}px`
+                  }}
+                />
+              ))}
           </svg>
         </div>
 

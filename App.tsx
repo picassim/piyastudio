@@ -90,6 +90,63 @@ const AcornIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) 
   </svg>
 );
 
+// Pomegranate (Nar / Henar) SVG for Sorani Kurdish Heritage
+const PomegranateIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={`inline-block ${className}`}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-label="Nar (Pomegranate)"
+  >
+    {/* Pomegranate Crown (Calyx) */}
+    <path
+      d="M8.5 5.2L9.6 2.2L11.2 4.3L12 1.8L12.8 4.3L14.4 2.2L15.5 5.2H8.5Z"
+      fill="#dc2626"
+      stroke="#991b1b"
+      strokeWidth="0.8"
+      strokeLinejoin="round"
+    />
+    {/* Rich Ruby Pomegranate Body */}
+    <path
+      d="M12 4.8C7.2 4.8 3.8 8.3 3.8 13.1C3.8 17.8 7.3 21.6 12 22.2C16.7 21.6 20.2 17.8 20.2 13.1C20.2 8.3 16.8 4.8 12 4.8Z"
+      fill="url(#pomegranateGrad)"
+      stroke="#7f1d1d"
+      strokeWidth="0.9"
+    />
+    {/* Inner Seed Chamber Window (Ruby Arils / Nar Taneleri) */}
+    <path
+      d="M11.8 10.2C14.2 10.2 16.2 12.1 16.2 14.6C16.2 17.1 14.2 19 11.8 19C9.8 19 8.2 17.4 8.2 15.2C8.2 12.4 9.7 10.2 11.8 10.2Z"
+      fill="#450a0a"
+      stroke="#fca5a5"
+      strokeWidth="0.7"
+    />
+    {/* Glowing Ruby Pomegranate Seeds (Taneler) */}
+    <circle cx="11.2" cy="12.8" r="1.15" fill="#ef4444" />
+    <circle cx="13.5" cy="13.1" r="1.1" fill="#f87171" />
+    <circle cx="10.4" cy="15.0" r="1.2" fill="#dc2626" />
+    <circle cx="12.7" cy="15.3" r="1.25" fill="#ef4444" />
+    <circle cx="14.4" cy="15.4" r="1.0" fill="#fca5a5" />
+    <circle cx="11.6" cy="17.2" r="1.15" fill="#f87171" />
+    <circle cx="13.6" cy="17.1" r="1.05" fill="#dc2626" />
+    {/* Glossy Highlight on Left Rind */}
+    <path
+      d="M6.4 9.6C5.5 11.1 5.4 13.3 6.0 15.4"
+      stroke="#fecaca"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      opacity="0.75"
+    />
+    <defs>
+      <radialGradient id="pomegranateGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#ef4444" />
+        <stop offset="55%" stopColor="#dc2626" />
+        <stop offset="100%" stopColor="#7f1d1d" />
+      </radialGradient>
+    </defs>
+  </svg>
+);
+
 // The EXACT 30 particles from the Piya Studio logo graphic with fluid wave motion & digital glitch parameters
 const LOGO_NATIVE_PARTICLES = [
   { id: 1, x: 178, y: 6, width: 11, height: 10, color: "#ec9314", rx: 1.5, distanceX: -42, duration: 2.6, delay: 0, wave1: 2.1, wave2: 2.1, wave3: 2.4, glitchX: -2.5, stretch: 1.25 },
@@ -125,7 +182,7 @@ const LOGO_NATIVE_PARTICLES = [
 ];
 
 // --- Types ---
-type Language = 'tr' | 'ku' | 'zaz' | 'en' | 'de';
+type Language = 'tr' | 'ku' | 'ckb' | 'zaz' | 'en' | 'de';
 
 interface Content {
   nav: {
@@ -252,7 +309,7 @@ const translations: Record<Language, Content> = {
     },
     stats: [
       { number: '3+', label: 'Aktif YouTube Kanalı' },
-      { number: '5', label: 'Desteklenen Dil' },
+      { number: '6', label: 'Desteklenen Dil' },
       { number: '100%', label: 'Özgün Animasyon & Müzik' },
       { number: 'AI + Sanat', label: 'Hibrit Üretim Modeli' }
     ],
@@ -321,7 +378,7 @@ const translations: Record<Language, Content> = {
     },
     stats: [
       { number: '3+', label: 'Kanalên YouTube yên Çalak' },
-      { number: '5', label: 'Zimanên Piştgirîkirî' },
+      { number: '6', label: 'Zimanên Piştgirîkirî' },
       { number: '100%', label: 'Xwemalî & Orîjînal' },
       { number: 'AI + Huner', label: 'Modela Nûjen' }
     ],
@@ -390,7 +447,7 @@ const translations: Record<Language, Content> = {
     },
     stats: [
       { number: '3+', label: 'Kanalê YouTube yê Aktîf' },
-      { number: '5', label: 'Ziwanê Piştgirîkî' },
+      { number: '6', label: 'Ziwanê Piştgirîkî' },
       { number: '100%', label: 'Orîjînal & Xwemalî' },
       { number: 'AI + Huner', label: 'Modelê Pîya' }
     ],
@@ -459,7 +516,7 @@ const translations: Record<Language, Content> = {
     },
     stats: [
       { number: '3+', label: 'Active YouTube Channels' },
-      { number: '5', label: 'Languages Supported' },
+      { number: '6', label: 'Languages Supported' },
       { number: '100%', label: 'Original Art & Sound' },
       { number: 'AI + Craft', label: 'Hybrid Studio Pipeline' }
     ],
@@ -528,7 +585,7 @@ const translations: Record<Language, Content> = {
     },
     stats: [
       { number: '3+', label: 'Aktive YouTube-Kanäle' },
-      { number: '5', label: 'Unterstützte Sprachen' },
+      { number: '6', label: 'Unterstützte Sprachen' },
       { number: '100%', label: 'Originale Kunst & Musik' },
       { number: 'KI + Handwerk', label: 'Hybrides Modell' }
     ],
@@ -546,12 +603,82 @@ const translations: Record<Language, Content> = {
       tagline: 'Geschichten, lebendig gemacht durch traditionelle Kunst, digitales Können und künstliche Intelligenz.',
       copyright: '© 2026 Piya Studio. Alle Rechte vorbehalten.'
     }
+  },
+  ckb: {
+    nav: { about: 'دەربارەی ئێمە', content: 'بەرهەمەکانمان', pipeline: 'پرۆسەی بەرهەمهێنان', services: 'خزمەتگوزارییەکان', contact: 'پەیوەندی' },
+    hero: {
+      badge: 'هونەری وێنەکێشانی کلاسیکی × زیرەکیی دەستکردی پێشکەوتوو',
+      title: 'پێکەوە جیهانی نوێ',
+      highlight: 'دەبوژێنینەوە',
+      subtitle: 'پیا ستۆدیۆ (Piya Studio)؛ ستۆدیۆیەکی داهێنەرانەی نەوەی نوێیە کە تەکنیکە کلاسیکییەکانی ئەنیمەیشن لەگەڵ تەکنەلۆژیای دیجیتاڵی و ئامرازەکانی زیرەکیی دەستکرد تێکەڵ دەکات.',
+      exploreCta: 'کەناڵەکانمان ببینە',
+      contactCta: 'پەیوەندیمان پێوە بکە'
+    },
+    about: {
+      badge: 'فەلسەفە و چیرۆکی ئێمە',
+      title: 'هونەر، تەکنەلۆژیا و کولتوری فرەزمان',
+      meaningTitle: 'پیا (Piya): هێزی پێکەوەبوون',
+      meaningText: 'پیا لە زمانی زازاکی و کوردیدا بە واتای "پێکەوە" دێت. ئێمە ڕۆحی ئەم وشە دێرینەمان کردووەتە ناوەندی ستۆدیۆکەمان. بە کۆکردنەوەی کولتور، زمان و بەهرە جیاوازەکان چیرۆکی جیهانی دەگێڕینەوە.',
+      philosophyTitle: 'تەکنیکی کلاسیکی و زیرەکیی دەستکردی پیشەیی',
+      philosophyText: 'ئێمە تەکنیکە کلاسیکییەکانی وێنەکێشان و ئەنیمەیشن لەگەڵ ئامرازە دیجیتاڵییە مۆدێرنەکان ئاوێتە دەکەین و هەموو ئامرازەکانی زیرەکیی دەستکرد (AI) بە شێوەیەکی هونەری و پیشەیی بەکاردەهێنین.',
+      feature1: { title: 'جیهانی چیرۆک و ئەنیمەیشنی فرەزمان', desc: 'بەرهەمی ڕەسەنی منداڵان بە زمانەکانی کوردی (کرمانجی و سۆرانی)، زازاکی، تورکی، ئینگلیزی و ئەڵمانی.' },
+      feature2: { title: 'بەرهەمهێنانی تێکەڵ بە پشتگیریی AI', desc: 'لە دیزاینی کارەکتەر و ستۆری بۆردەوە تا دەنگدان و دۆبلاژی پیشەیی.' }
+    },
+    contentSection: {
+      badge: 'بەرهەمە ڕەسەنەکانمان',
+      title: 'کەناڵەکانمان بۆ ملیۆنان منداڵ',
+      subtitle: 'زنجیرە ئەنیمەیشن و گۆرانییە منداڵانەکانی پیا ستۆدیۆ لە یوتیوب کە جیهانێکی پڕ لە شادی و فێربوون پێشکەش دەکەن.',
+      watchButton: 'لە یوتیوب بیبینە',
+      previewButton: 'پێشبینین'
+    },
+    pipeline: {
+      badge: 'شێوازی داهێنان',
+      title: 'لە بیرۆکەوە تا سەر شاشە',
+      subtitle: 'مۆدێلی ٤ قۆناغیی بەرهەمهێنانمان کە کارامەیی کلاسیکی و زیرەکیی دەستکرد کۆدەکاتەوە.',
+      steps: [
+        { number: '01', title: 'سکێچی کلاسیکی و دیزاینی کارەکتەر', desc: 'کێشانی کارەکتەری پڕ لە هەست و زیندوو بە بنەما هونەرییە ڕەسەنەکان.', tag: 'هونەری کلاسیک' },
+        { number: '02', title: 'کۆنسێپت و ستۆری بۆرد بە AI', desc: 'دروستکردنی دیمەن و ڕەنگەکان بە خێراییەکی بێهاوتا بە یارمەتیی زیرەکیی دەستکرد.', tag: 'هێزی AI' },
+        { number: '03', title: 'ئەنیمەیشنی دیجیتاڵی 2D و 3D', desc: 'بەخشینی ژیان و جووڵەی نەرم بە کارەکتەرەکان لە ڕێگەی تەکنەلۆژیای مۆدێرن.', tag: 'جێبەجێکردنی دیجیتاڵ' },
+        { number: '04', title: 'دۆبلاژ و موزیکی فرەزمان', desc: 'تۆمارکردنی دەنگی ڕەسەن بە چەندین زمان لەگەڵ گۆرانیی منداڵان و کاریگەریی دەنگی.', tag: 'دەنگ و زمان' }
+      ]
+    },
+    services: {
+      badge: 'چی پێشکەش دەکەین؟',
+      title: 'خزمەتگوزارییەکانی ستۆدیۆ',
+      items: [
+        { title: 'بەرهەمهێنانی زنجیرە ئەنیمەیشن و یوتیوب', desc: 'سیناریۆ، دیزاینی کارەکتەر و بەرهەمهێنانی تەواوەتی زنجیرەکان.', tag: 'بەرهەمهێنان' },
+        { title: 'گۆرانیی منداڵان و ئەنیمەیشنی پەروەردەیی', desc: 'بەرهەمی موزیکی و پەروەردەیی بە ستانداردی جیهانی بۆ منداڵان.', tag: 'موزیک و پەروەردە' },
+        { title: 'دۆبلاژ و وەرگێڕانی فرەزمان', desc: 'دۆبلاژی پیشەیی بە کوردی (سۆرانی و کرمانجی)، زازاکی، تورکی و زمانە جیهانییەکان.', tag: 'کولتور و زمان' },
+        { title: 'دیزاینی بینراو بە یارمەتیی AI', desc: 'پەرەپێدانی خێرای کۆنسێپت و دیزاین بۆ ستۆدیۆ و براندەکان.', tag: 'تەکنەلۆژیای AI' }
+      ]
+    },
+    stats: [
+      { number: '3+', label: 'کەناڵی چالاکی یوتیوب' },
+      { number: '6', label: 'زمانی پاڵپشتیکراو' },
+      { number: '100%', label: 'ئەنیمەیشن و موزیکی ڕەسەن' },
+      { number: 'AI + هونەر', label: 'مۆدێلی بەرهەمهێنانی تێکەڵ' }
+    ],
+    contact: {
+      badge: 'پێکەوە بەرهەم بهێنین',
+      title: 'پرۆژەیەکی نوێت هەیە؟',
+      text: 'بۆ پرۆژەکانی ئەنیمەیشن، هاوبەشیی بەرهەمهێنان یان هەر داواکارییەک دەتوانن بە هەر زمانێک نامەمان بۆ بنێرن.',
+      formName: 'ناوی سیانی',
+      formEmail: 'ناونیشانی ئیمەیڵ',
+      formMessage: 'نامەکەت یان زانیاری دەربارەی پرۆژەکەت...',
+      button: 'ناردنی نامە',
+      successMsg: 'سوپاس! نامەکەت بە سەرکەوتوویی گەیشت. لە زووترین کاتدا وەڵامت دەدەینەوە.'
+    },
+    footer: {
+      tagline: 'چیرۆکەکان بە تەکنیکی کلاسیکی، هونەری دیجیتاڵی و زیرەکیی دەستکرد زیندوو دەبنەوە.',
+      copyright: '© 2026 Piya Studio. هەموو مافەکان پارێزراون.'
+    }
   }
 };
 
-const languages: { code: Language; displayCode: string; label: string; isAcorn?: boolean; flag: string }[] = [
+const languages: { code: Language; displayCode: string; label: string; isAcorn?: boolean; isPomegranate?: boolean; flag: string }[] = [
   { code: 'tr', displayCode: 'TR', label: 'Türkçe', flag: '🇹🇷' },
-  { code: 'ku', displayCode: 'KU', label: 'Kurdî', flag: '☀️' },
+  { code: 'ku', displayCode: 'KU', label: 'Kurmancî', flag: '☀️' },
+  { code: 'ckb', displayCode: 'SO', label: 'Soranî', isPomegranate: true, flag: '🔴' },
   { code: 'zaz', displayCode: 'ZA', label: 'Zazakî', isAcorn: true, flag: '🌰' },
   { code: 'en', displayCode: 'EN', label: 'English', flag: '🇬🇧' },
   { code: 'de', displayCode: 'DE', label: 'Deutsch', flag: '🇩🇪' }
@@ -778,6 +905,10 @@ export const App: React.FC = () => {
                     <span className="inline-flex items-center scale-110 drop-shadow-[0_0_4px_rgba(217,119,6,0.6)]">
                       <AcornIcon className="w-3.5 h-3.5" />
                     </span>
+                  ) : l.isPomegranate ? (
+                    <span className="inline-flex items-center scale-110 drop-shadow-[0_0_4px_rgba(220,38,38,0.65)]">
+                      <PomegranateIcon className="w-3.5 h-3.5" />
+                    </span>
                   ) : (
                     <span>{l.flag}</span>
                   )}
@@ -799,21 +930,9 @@ export const App: React.FC = () => {
             >
               {isLight ? <Moon size={16} /> : <Sun size={16} />}
             </button>
-
-            <a
-              href="#contact"
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm ${
-                isLight
-                  ? 'bg-slate-900 text-white hover:bg-gradient-to-r hover:from-cyan-500 hover:to-amber-500 hover:text-black border border-slate-800'
-                  : 'bg-white/10 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-amber-500 hover:text-black border border-white/20'
-              }`}
-            >
-              <span>{t.hero.contactCta}</span>
-              <ChevronRight size={14} />
-            </a>
           </div>
 
-          {/* Minimal Mobile Bar: Theme Toggle + Language Selector + Quick Contact */}
+          {/* Minimal Mobile Bar: Theme Toggle + Language Selector */}
           <div className="flex sm:hidden items-center gap-2">
             <button
               onClick={toggleTheme}
@@ -828,11 +947,23 @@ export const App: React.FC = () => {
               {isLight ? <Moon size={14} /> : <Sun size={14} />}
             </button>
 
-            <div className="relative">
+            <div className="relative flex items-center">
+              {lang === 'ckb' && (
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex items-center">
+                  <PomegranateIcon className="w-3.5 h-3.5" />
+                </span>
+              )}
+              {lang === 'zaz' && (
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex items-center">
+                  <AcornIcon className="w-3.5 h-3.5" />
+                </span>
+              )}
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value as Language)}
-                className={`border text-xs font-semibold rounded-full px-2.5 py-1.5 appearance-none pr-6 outline-none cursor-pointer ${
+                className={`border text-xs font-semibold rounded-full py-1.5 appearance-none pr-6 outline-none cursor-pointer ${
+                  lang === 'ckb' || lang === 'zaz' ? 'pl-7' : 'px-2.5'
+                } ${
                   isLight
                     ? 'bg-white border-slate-200 text-slate-800 shadow-sm'
                     : 'bg-white/10 border-white/15 text-white'
@@ -840,24 +971,12 @@ export const App: React.FC = () => {
               >
                 {languages.map(l => (
                   <option key={l.code} value={l.code} className={isLight ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}>
-                    {l.flag} {l.label} ({l.displayCode})
+                    {l.isPomegranate || l.isAcorn ? `${l.label} (${l.displayCode})` : `${l.flag} ${l.label} (${l.displayCode})`}
                   </option>
                 ))}
               </select>
               <Globe size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
             </div>
-
-            <a
-              href="#contact"
-              className={`p-1.5 rounded-full border transition-colors ${
-                isLight
-                  ? 'bg-slate-900 text-white hover:bg-cyan-500 hover:text-black border-slate-800'
-                  : 'bg-white/10 text-white hover:bg-cyan-500 hover:text-black border-white/10'
-              }`}
-              title={t.hero.contactCta}
-            >
-              <Send size={14} />
-            </a>
           </div>
         </div>
       </header>
@@ -1408,8 +1527,8 @@ export const App: React.FC = () => {
                 </p>
               </div>
 
-              {/* Quick Contact Link Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+              {/* Quick Contact Link Card */}
+              <div className="grid grid-cols-1 gap-4 mb-8">
                 <a 
                   href="mailto:contact@piyastudio.com" 
                   className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
@@ -1424,25 +1543,6 @@ export const App: React.FC = () => {
                   <div className="flex flex-col">
                     <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>E-Posta</span>
                     <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>contact@piyastudio.com</span>
-                  </div>
-                </a>
-
-                <a 
-                  href="https://www.youtube.com/@SimoreKids" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
-                    isLight
-                      ? 'bg-slate-50 border-slate-200 hover:border-red-400 hover:bg-slate-100'
-                      : 'bg-white/[0.03] border-white/10 hover:border-red-400/40 hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <div className="p-2.5 rounded-xl bg-red-500/20 text-red-500">
-                    <YoutubeIcon className="w-5 h-5 text-red-500" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>YouTube Network</span>
-                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>@SimoreKids & Piya IP</span>
                   </div>
                 </a>
               </div>
@@ -1675,8 +1775,8 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Middle: Language Quick Switcher with Oak Acorn for Zazaki */}
-            <div className={`flex items-center gap-2 p-1 rounded-full border transition-colors ${
+            {/* Middle: Language Quick Switcher with Pomegranate for Sorani & Oak Acorn for Zazaki */}
+            <div className={`flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-full border transition-colors ${
               isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-white/5 border-white/10'
             }`}>
               {languages.map(l => (
@@ -1694,6 +1794,10 @@ export const App: React.FC = () => {
                   {l.isAcorn ? (
                     <span className="inline-flex items-center text-amber-500">
                       <AcornIcon className="w-3.5 h-3.5" />
+                    </span>
+                  ) : l.isPomegranate ? (
+                    <span className="inline-flex items-center">
+                      <PomegranateIcon className="w-3.5 h-3.5" />
                     </span>
                   ) : (
                     <span>{l.flag}</span>

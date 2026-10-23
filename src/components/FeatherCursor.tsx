@@ -54,6 +54,8 @@ export const FeatherCursor: React.FC = () => {
     if (!ctx) return;
 
     let animId: number;
+    let lastTouchTime = 0;
+    let touchFadeTimeout: ReturnType<typeof setTimeout> | null = null;
 
     const handleResize = () => {
       canvas.width = window.innerWidth;
@@ -63,11 +65,59 @@ export const FeatherCursor: React.FC = () => {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Track mouse movement & apply aerodynamic drag to feather head
+    // Emit particles strictly from the middle-to-top left contour of the feather
+    // matching the exact emission zone in the Piya Studio logo
+    const emitFeatherParticles = (x: number, y: number, dx: number, dy: number, count: number) => {
+      const rad = (physicsRef.current.angle * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+
+      for (let i = 0; i < count; i++) {
+        // t in [0, 1]: 0 = middle of feather (~14px above stem), 1 = top tip (~35px above stem)
+        const t = Math.random();
+        const localY = -(14 + t * 21);
+
+        // Follow the left-side horizontal bars of the logo feather (wider at mid-upper, tapering near tip)
+        const localX = -2.2 - Math.sin(t * Math.PI * 0.85) * 6.8 + (Math.random() - 0.5) * 2.0;
+
+        // Rotate local feather coordinates around the held stem pivot (x, y)
+        const spawnX = x + (localX * cosA - localY * sinA);
+        const spawnY = y + (localX * sinA + localY * cosA);
+
+        // Drift slightly outward from the left edge of the feather (like the logo) + trail velocity
+        const outwardSpeed = 0.4 + Math.random() * 0.95;
+        const jitterAngle = (Math.random() - 0.5) * 1.1;
+        const outDirX = -Math.cos(rad + jitterAngle);
+        const outDirY = -Math.sin(rad + jitterAngle);
+
+        particlesRef.current.push({
+          x: spawnX,
+          y: spawnY,
+          radius: 1.15 + Math.random() * 1.45,
+          vx: outDirX * outwardSpeed - (dx * 0.07),
+          vy: outDirY * outwardSpeed - (dy * 0.07) + (Math.random() - 0.5) * 0.35,
+          color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
+          alpha: 0.95,
+          life: 0,
+          maxLife: 24 + Math.floor(Math.random() * 22)
+        });
+      }
+    };
+
+    // Track desktop mouse movement & apply aerodynamic drag to feather head
     const onMouseMove = (e: MouseEvent) => {
+      // Ignore synthetic mouse events fired by mobile/tablet browsers after touch
+      if (performance.now() - lastTouchTime < 800) return;
+
       const { clientX: x, clientY: y } = e;
 
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+        touchFadeTimeout = null;
+      }
+
       // Anchor the cursor so the quill stem base (53% X, 98% Y of 38px) is held right at (x, y)
+      cursorEl.style.transition = 'opacity 0.2s ease-out';
       cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
       cursorEl.style.opacity = '1';
 
@@ -80,48 +130,12 @@ export const FeatherCursor: React.FC = () => {
         // Pulling stem right (dx > 0) -> feather head lags/swings left (negative angle impulse)
         // Pulling stem left  (dx < 0) -> feather head lags/swings right (positive angle impulse)
         const horizontalImpulse = -dx * 0.36;
-        // Subtle vertical air resistance contribution based on current tilt
         const verticalImpulse = (dy * 0.08) * (physicsRef.current.angle >= 0 ? 1 : -1);
         physicsRef.current.angularVelocity += Math.max(-7, Math.min(7, horizontalImpulse + verticalImpulse));
 
-        // Emit particles strictly from the middle-to-top left contour of the feather
-        // matching the exact emission zone in the Piya Studio logo
         if (dist > 1.4) {
           const count = Math.min(Math.floor(dist / 3.0) + 1, 6);
-          const rad = (physicsRef.current.angle * Math.PI) / 180;
-          const cosA = Math.cos(rad);
-          const sinA = Math.sin(rad);
-
-          for (let i = 0; i < count; i++) {
-            // t in [0, 1]: 0 = middle of feather (~14px above stem), 1 = top tip (~35px above stem)
-            const t = Math.random();
-            const localY = -(14 + t * 21);
-
-            // Follow the left-side horizontal bars of the logo feather (wider at mid-upper, tapering near tip)
-            const localX = -2.2 - Math.sin(t * Math.PI * 0.85) * 6.8 + (Math.random() - 0.5) * 2.0;
-
-            // Rotate local feather coordinates around the held stem pivot (x, y)
-            const spawnX = x + (localX * cosA - localY * sinA);
-            const spawnY = y + (localX * sinA + localY * cosA);
-
-            // Drift slightly outward from the left edge of the feather (like the logo) + trail velocity
-            const outwardSpeed = 0.35 + Math.random() * 0.85;
-            const jitterAngle = (Math.random() - 0.5) * 1.1;
-            const outDirX = -Math.cos(rad + jitterAngle);
-            const outDirY = -Math.sin(rad + jitterAngle);
-
-            particlesRef.current.push({
-              x: spawnX,
-              y: spawnY,
-              radius: 1.15 + Math.random() * 1.45, // Biraz daha belirgin ve doygun partikül tanecikleri
-              vx: outDirX * outwardSpeed - (dx * 0.07),
-              vy: outDirY * outwardSpeed - (dy * 0.07) + (Math.random() - 0.5) * 0.35,
-              color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
-              alpha: 0.95,
-              life: 0,
-              maxLife: 24 + Math.floor(Math.random() * 22)
-            });
-          }
+          emitFeatherParticles(x, y, dx, dy, count);
         }
       }
 
@@ -136,21 +150,105 @@ export const FeatherCursor: React.FC = () => {
     };
 
     const onMouseDown = () => {
+      if (performance.now() - lastTouchTime < 800) return;
       physicsRef.current.isPressing = true;
-      // Gentle flick when clicking
       physicsRef.current.angularVelocity -= 4;
     };
+
     const onMouseUp = () => {
+      if (performance.now() - lastTouchTime < 800) return;
       physicsRef.current.isPressing = false;
     };
+
     const onMouseLeave = () => {
+      cursorEl.style.transition = 'opacity 0.35s ease-out';
       cursorEl.style.opacity = '0';
+    };
+
+    // Mobile & Tablet touch handlers: appear on touch, scatter particles, then slowly fade out
+    const onTouchStart = (e: TouchEvent) => {
+      lastTouchTime = performance.now();
+      if (e.touches.length === 0) return;
+
+      const touch = e.touches[0];
+      const x = touch.clientX;
+      const y = touch.clientY;
+
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+        touchFadeTimeout = null;
+      }
+
+      cursorEl.style.transition = 'opacity 0.16s ease-out';
+      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
+      cursorEl.style.opacity = '1';
+
+      // Give the feather a natural sway and scatter particles immediately on tap
+      physicsRef.current.angularVelocity -= 5.5;
+      emitFeatherParticles(x, y, 0, 0, 11);
+
+      lastPosRef.current = { x, y };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      lastTouchTime = performance.now();
+      if (e.touches.length === 0) return;
+
+      const touch = e.touches[0];
+      const x = touch.clientX;
+      const y = touch.clientY;
+
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+        touchFadeTimeout = null;
+      }
+
+      cursorEl.style.transition = 'opacity 0.16s ease-out';
+      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
+      cursorEl.style.opacity = '1';
+
+      if (lastPosRef.current.x >= 0) {
+        const dx = x - lastPosRef.current.x;
+        const dy = y - lastPosRef.current.y;
+        const dist = Math.hypot(dx, dy);
+
+        const horizontalImpulse = -dx * 0.36;
+        const verticalImpulse = (dy * 0.08) * (physicsRef.current.angle >= 0 ? 1 : -1);
+        physicsRef.current.angularVelocity += Math.max(-7, Math.min(7, horizontalImpulse + verticalImpulse));
+
+        if (dist > 1.2) {
+          const count = Math.min(Math.floor(dist / 2.8) + 1, 6);
+          emitFeatherParticles(x, y, dx, dy, count);
+        }
+      }
+
+      lastPosRef.current = { x, y };
+    };
+
+    const onTouchEnd = () => {
+      lastTouchTime = performance.now();
+      physicsRef.current.isPressing = false;
+
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+      }
+
+      // Slowly fade out the feather cursor after touch finishes on phone/tablet
+      touchFadeTimeout = setTimeout(() => {
+        cursorEl.style.transition = 'opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+        cursorEl.style.opacity = '0';
+        lastPosRef.current = { x: -100, y: -100 };
+      }, 140);
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
     document.addEventListener('mouseleave', onMouseLeave);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     // 60FPS Feather Spring Oscillation + Micro-Particle Simulation
     const render = () => {
@@ -230,11 +328,16 @@ export const FeatherCursor: React.FC = () => {
 
     return () => {
       cancelAnimationFrame(animId);
+      if (touchFadeTimeout) clearTimeout(touchFadeTimeout);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
       document.removeEventListener('mouseleave', onMouseLeave);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
     };
   }, []);
 

@@ -1545,7 +1545,7 @@ export const App: React.FC = () => {
                       required
                       value={formState.name}
                       onChange={(e) => setFormState(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="Kasım Ürün"
+                      placeholder="Piya Studio"
                       className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
                         isLight
                           ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
@@ -1560,7 +1560,7 @@ export const App: React.FC = () => {
                       required
                       value={formState.email}
                       onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
-                      placeholder="ad@ornek.com"
+                      placeholder="piyastudioanimation@gmail.com"
                       className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
                         isLight
                           ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'

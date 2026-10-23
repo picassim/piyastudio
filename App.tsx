@@ -817,14 +817,31 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formState.name || !formState.email) return;
+    const name = formState.name.trim();
+    const email = formState.email.trim();
+    const message = formState.message.trim();
+    if (!name || !email || !message) return;
+
+    const subject = encodeURIComponent(`Piya Studio İletişim Formu - ${name}`);
+    const body = encodeURIComponent(
+      `Ad Soyad: ${name}\nE-Posta: ${email}\n\nMesaj:\n${message}`
+    );
+    const mailtoUrl = `mailto:info@piyastudio.com?subject=${subject}&body=${body}`;
+
+    // Trigger mailto: link directly
+    const link = document.createElement('a');
+    link.href = mailtoUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
     setFormSent(true);
     setTimeout(() => {
       setFormSent(false);
       setFormState({ name: '', email: '', message: '' });
-    }, 4500);
+    }, 5000);
   };
 
   return (
@@ -1535,13 +1552,17 @@ export const App: React.FC = () => {
                 </a>
               </div>
 
-              {/* Message Form */}
+              {/* Direct Mailto Message Form */}
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formName}</label>
-                    <input 
-                      type="text" 
+                    <label htmlFor="contact-name" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
+                      {t.contact.formName}
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
                       required
                       value={formState.name}
                       onChange={(e) => setFormState(prev => ({ ...prev, name: e.target.value }))}
@@ -1554,9 +1575,13 @@ export const App: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formEmail}</label>
-                    <input 
-                      type="email" 
+                    <label htmlFor="contact-email" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
+                      {t.contact.formEmail}
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
                       required
                       value={formState.email}
                       onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
@@ -1571,8 +1596,12 @@ export const App: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formMessage}</label>
-                  <textarea 
+                  <label htmlFor="contact-message" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
+                    {t.contact.formMessage}
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
                     rows={4}
                     required
                     value={formState.message}
@@ -1587,7 +1616,7 @@ export const App: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-center pt-2">
-                  <button 
+                  <button
                     type="submit"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all"
                   >
@@ -1597,12 +1626,12 @@ export const App: React.FC = () => {
                 </div>
 
                 {formSent && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm flex items-center gap-2"
                   >
-                    <CheckCircle2 size={18} className="text-emerald-400" />
+                    <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
                     <span>{t.contact.successMsg}</span>
                   </motion.div>
                 )}

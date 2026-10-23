@@ -781,6 +781,8 @@ export const App: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
   const [formSent, setFormSent] = useState(false);
+  const [formSubmitting, setFormSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
 
   const isLight = theme === 'light';
@@ -817,31 +819,48 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const name = formState.name.trim();
     const email = formState.email.trim();
     const message = formState.message.trim();
     if (!name || !email || !message) return;
 
-    const subject = encodeURIComponent(`Piya Studio İletişim Formu - ${name}`);
-    const body = encodeURIComponent(
-      `Ad Soyad: ${name}\nE-Posta: ${email}\n\nMesaj:\n${message}`
-    );
-    const mailtoUrl = `mailto:info@piyastudio.com?subject=${subject}&body=${body}`;
+    setFormSubmitting(true);
+    setFormError(null);
+    setFormSent(false);
 
-    // Trigger mailto: link directly
-    const link = document.createElement('a');
-    link.href = mailtoUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: '2cd40ac5-6930-4b75-91ac-c4f4241e0824',
+          name,
+          email,
+          message
+        })
+      });
 
-    setFormSent(true);
-    setTimeout(() => {
-      setFormSent(false);
-      setFormState({ name: '', email: '', message: '' });
-    }, 5000);
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setFormState({ name: '', email: '', message: '' });
+        setFormSent(true);
+        setTimeout(() => {
+          setFormSent(false);
+        }, 6000);
+      } else {
+        setFormError(result.message || 'Mesaj gönderilirken bir hata oluştu. Lütfen tekrar deneyin.');
+      }
+    } catch {
+      setFormError('Bağlantı hatası oluştu. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.');
+    } finally {
+      setFormSubmitting(false);
+    }
   };
 
   return (
@@ -1618,10 +1637,11 @@ export const App: React.FC = () => {
                 <div className="flex items-center justify-center pt-2">
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all"
+                    disabled={formSubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Send size={16} />
-                    <span>{t.contact.button}</span>
+                    <Send size={16} className={formSubmitting ? 'animate-pulse' : ''} />
+                    <span>{formSubmitting ? 'Gönderiliyor...' : t.contact.button}</span>
                   </button>
                 </div>
 
@@ -1632,7 +1652,24 @@ export const App: React.FC = () => {
                     className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm flex items-center gap-2"
                   >
                     <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
-                    <span>{t.contact.successMsg}</span>
+                    <span>Mesajınız başarıyla iletildi</span>
+                  </motion.div>
+                )}
+
+                {formError && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs sm:text-sm flex items-center justify-between gap-2"
+                  >
+                    <span>{formError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFormError(null)}
+                      className="text-red-300 hover:text-white p-1"
+                    >
+                      <X size={16} />
+                    </button>
                   </motion.div>
                 )}
               </form>

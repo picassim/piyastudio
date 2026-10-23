@@ -58,9 +58,8 @@ export const FeatherCursor: React.FC = () => {
     let animId: number | null = null;
     let isTouchDeviceDetected = false;
     let canvasNeedsClear = false;
-    let lastTouchTapTime = 0;
 
-    // Detect Mobile (Phone) & Tablet
+    // Detect Mobile (Phone) & Tablet — completely disabled on mobile/tablet
     const isMobileOrTablet = () => {
       return (
         isTouchDeviceDetected ||
@@ -70,24 +69,25 @@ export const FeatherCursor: React.FC = () => {
     };
 
     const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
       if (isMobileOrTablet()) {
         cursorEl.style.opacity = '0';
+        particlesRef.current = [];
+        return;
       }
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Desktop: Emit rich click particles from the feather's left contour
+    // Desktop ONLY: Emit click particles from the feather's left contour
     const emitFeatherClickParticles = (x: number, y: number, count: number) => {
       const rad = (physicsRef.current.angle * Math.PI) / 180;
       const cosA = Math.cos(rad);
       const sinA = Math.sin(rad);
 
       for (let i = 0; i < count; i++) {
-        // Distributed along the middle-to-top left contour of the feather logo
         const t = (i / Math.max(count - 1, 1)) * 0.9 + Math.random() * 0.1;
         const localY = -(12 + t * 23);
         const localX = -2.0 - Math.sin(t * Math.PI * 0.85) * 7.2 + (Math.random() - 0.5) * 2.5;
@@ -116,31 +116,6 @@ export const FeatherCursor: React.FC = () => {
       }
     };
 
-    // Mobile & Tablet: Emit lightweight tap particles at touch point (no feather cursor, zero idle CPU)
-    const emitMobileTapParticles = (x: number, y: number, count: number) => {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const speed = 0.5 + Math.random() * 1.1;
-        particlesRef.current.push({
-          x: x + (Math.random() - 0.5) * 8,
-          y: y + (Math.random() - 0.5) * 8,
-          radius: 1.1 + Math.random() * 1.1,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.2,
-          color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
-          alpha: 0.9,
-          life: 0,
-          maxLife: 20 + Math.floor(Math.random() * 12),
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.26 + Math.random() * 0.2
-        });
-      }
-      // Wake up animation loop on mobile/tablet only while tap particles exist
-      if (animId === null) {
-        animId = requestAnimationFrame(render);
-      }
-    };
-
     // Desktop mouse movement handler: Very subtle, controlled sway left/right, no particles on move
     const onMouseMove = (e: MouseEvent) => {
       if (isMobileOrTablet()) {
@@ -158,7 +133,6 @@ export const FeatherCursor: React.FC = () => {
         const dx = x - lastPosRef.current.x;
         const dy = y - lastPosRef.current.y;
 
-        // Subtle, minimal sway when moving left/right ("imleçteki salınımı biraz daha azalt")
         const horizontalImpulse = -dx * 0.085;
         const verticalImpulse = (dy * 0.02) * (physicsRef.current.angle >= 0 ? 1 : -1);
         physicsRef.current.angularVelocity += Math.max(-1.8, Math.min(1.8, horizontalImpulse + verticalImpulse));
@@ -177,20 +151,16 @@ export const FeatherCursor: React.FC = () => {
       }
     };
 
-    // Click handler: Emits 16 particles from feather on desktop, or 7 light particles on mobile/tablet preview click
+    // Desktop click handler: Emits 16 particles from feather ONLY on desktop
     const onMouseDown = (e: MouseEvent) => {
-      if (isTouchDeviceDetected) return;
-
       if (isMobileOrTablet()) {
         cursorEl.style.opacity = '0';
-        emitMobileTapParticles(e.clientX, e.clientY, 7);
         return;
       }
 
       physicsRef.current.isPressing = true;
       physicsRef.current.angularVelocity -= 1.6;
 
-      // Increased click particle burst on desktop (16 particles)
       emitFeatherClickParticles(e.clientX, e.clientY, 16);
       if (animId === null) {
         animId = requestAnimationFrame(render);
@@ -205,18 +175,18 @@ export const FeatherCursor: React.FC = () => {
       cursorEl.style.opacity = '0';
     };
 
-    // Mobile & Tablet touch tap handler: Spawn light particles ONLY on tap (touchstart), not on scroll/drag
-    const onTouchStart = (e: TouchEvent) => {
+    // If a touch event occurs, immediately disable cursor & particles for mobile/tablet
+    const onTouchStart = () => {
       isTouchDeviceDetected = true;
       cursorEl.style.opacity = '0';
-      if (e.touches.length === 0) return;
-
-      const now = performance.now();
-      if (now - lastTouchTapTime < 80) return;
-      lastTouchTapTime = now;
-
-      const touch = e.touches[0];
-      emitMobileTapParticles(touch.clientX, touch.clientY, 7);
+      if (particlesRef.current.length > 0) {
+        particlesRef.current = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -226,40 +196,40 @@ export const FeatherCursor: React.FC = () => {
     window.addEventListener('touchstart', onTouchStart, { passive: true });
 
     const render = () => {
-      const mobileMode = isMobileOrTablet();
-
-      // 1. Update Desktop Feather Subtle Sway Physics
-      if (!mobileMode) {
-        const phys = physicsRef.current;
-        phys.tick += 1;
-
-        const idleBreeze = Math.sin(phys.tick * 0.035) * 0.6;
-        const restAngle = -3 + idleBreeze;
-
-        const springStiffness = 0.08;
-        const airDamping = 0.86;
-
-        const restoringForce = (restAngle - phys.angle) * springStiffness;
-        phys.angularVelocity = (phys.angularVelocity + restoringForce) * airDamping;
-        phys.angle += phys.angularVelocity;
-
-        // Tight angle bounds so sway stays minimal and refined
-        if (phys.angle > 11) {
-          phys.angle = 11;
-          phys.angularVelocity *= -0.25;
-        } else if (phys.angle < -11) {
-          phys.angle = -11;
-          phys.angularVelocity *= -0.25;
-        }
-
-        phys.targetScale = phys.isPressing ? 0.92 : phys.isHovering ? 1.08 : 1.0;
-        phys.scale += (phys.targetScale - phys.scale) * 0.2;
-
-        const flexSkew = Math.max(-1.8, Math.min(1.8, phys.angularVelocity * 0.3));
-        featherInnerEl.style.transform = `rotate(${phys.angle.toFixed(2)}deg) skewX(${flexSkew.toFixed(2)}deg) scale(${phys.scale.toFixed(3)})`;
+      if (isMobileOrTablet()) {
+        animId = null;
+        return;
       }
 
-      // 2. Render Click / Tap Particles ONLY when active
+      // 1. Update Desktop Feather Subtle Sway Physics
+      const phys = physicsRef.current;
+      phys.tick += 1;
+
+      const idleBreeze = Math.sin(phys.tick * 0.035) * 0.6;
+      const restAngle = -3 + idleBreeze;
+
+      const springStiffness = 0.08;
+      const airDamping = 0.86;
+
+      const restoringForce = (restAngle - phys.angle) * springStiffness;
+      phys.angularVelocity = (phys.angularVelocity + restoringForce) * airDamping;
+      phys.angle += phys.angularVelocity;
+
+      if (phys.angle > 11) {
+        phys.angle = 11;
+        phys.angularVelocity *= -0.25;
+      } else if (phys.angle < -11) {
+        phys.angle = -11;
+        phys.angularVelocity *= -0.25;
+      }
+
+      phys.targetScale = phys.isPressing ? 0.92 : phys.isHovering ? 1.08 : 1.0;
+      phys.scale += (phys.targetScale - phys.scale) * 0.2;
+
+      const flexSkew = Math.max(-1.8, Math.min(1.8, phys.angularVelocity * 0.3));
+      featherInnerEl.style.transform = `rotate(${phys.angle.toFixed(2)}deg) skewX(${flexSkew.toFixed(2)}deg) scale(${phys.scale.toFixed(3)})`;
+
+      // 2. Render Desktop Click Particles ONLY when active
       const particles = particlesRef.current;
       if (particles.length > 0) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -270,8 +240,8 @@ export const FeatherCursor: React.FC = () => {
           p.life++;
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= 0.94;
-          p.vy *= 0.94;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
           p.twinklePhase += p.twinkleSpeed;
 
           const lifeRatio = 1 - p.life / p.maxLife;
@@ -281,10 +251,8 @@ export const FeatherCursor: React.FC = () => {
           ctx.save();
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
-          if (!mobileMode) {
-            ctx.shadowBlur = 4;
-            ctx.shadowColor = p.color;
-          }
+          ctx.shadowBlur = 4;
+          ctx.shadowColor = p.color;
 
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
@@ -304,19 +272,12 @@ export const FeatherCursor: React.FC = () => {
           }
         }
 
-        const maxAllowed = mobileMode ? 21 : 56;
-        if (particles.length > maxAllowed) {
-          particles.splice(0, particles.length - maxAllowed);
+        if (particles.length > 56) {
+          particles.splice(0, particles.length - 56);
         }
       } else if (canvasNeedsClear) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         canvasNeedsClear = false;
-      }
-
-      // On mobile/tablet, stop the RAF loop completely as soon as tap particles finish so CPU usage is 0%
-      if (mobileMode && particlesRef.current.length === 0 && !canvasNeedsClear) {
-        animId = null;
-        return;
       }
 
       animId = requestAnimationFrame(render);
@@ -339,10 +300,10 @@ export const FeatherCursor: React.FC = () => {
 
   return (
     <>
-      {/* Particle Canvas (Active on click/tap; sleeps with 0% CPU when idle on mobile/tablet) */}
+      {/* Particle Canvas (Desktop Only - Hidden on Mobile & Tablet) */}
       <canvas
         ref={canvasRef}
-        className="fixed inset-0 pointer-events-none z-[9998]"
+        className="fixed inset-0 pointer-events-none z-[9998] hidden lg:block"
       />
 
       {/* Piya Studio Feather Custom Cursor (Desktop Only - Hidden on Mobile & Tablet) */}

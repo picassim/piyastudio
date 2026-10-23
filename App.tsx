@@ -792,43 +792,24 @@ export const App: React.FC = () => {
       <FeatherCursor />
       
       {/* =========================================================
-          BACKGROUND ANIMATED ATMOSPHERE & WATERMARK LOGO
+          CLEAN, MINIMAL AMBIENT BACKGROUND (Zero GPU Blur Overhead)
       ========================================================= */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Ambient Peacock Radial Gradients */}
-        <div className="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[900px] h-[600px] bg-gradient-to-b from-cyan-600/15 via-teal-700/10 to-transparent rounded-full blur-[140px] animate-glow-pulse" />
-        <div className="absolute top-[35%] -left-[15%] w-[650px] h-[650px] bg-gradient-to-tr from-purple-600/10 via-indigo-600/5 to-transparent rounded-full blur-[160px]" />
-        <div className="absolute top-[60%] -right-[15%] w-[600px] h-[600px] bg-gradient-to-bl from-amber-500/10 via-orange-600/5 to-transparent rounded-full blur-[150px]" />
-
-        {/* Ambient Subtle Grid Pattern */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+        style={{
+          background: isLight
+            ? 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.08), transparent 70%)'
+            : 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.12), transparent 70%), radial-gradient(circle at 15% 45%, rgba(139, 92, 246, 0.06), transparent 55%)'
+        }}
+      >
+        {/* Subtle Minimal Dot Grid */}
         <div 
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute inset-0 opacity-[0.025]"
           style={{
             backgroundImage: `radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px)`,
             backgroundSize: '36px 36px'
           }}
         />
-
-        {/* Floating Giant Logo Watermark with Smooth Breathing Animation */}
-        <motion.div
-          animate={{
-            y: [0, -18, 0],
-            rotate: [0, 1.5, 0],
-            opacity: [0.05, 0.09, 0.05]
-          }}
-          transition={{
-            duration: 9,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute top-[18%] right-[-5%] w-[580px] h-[580px] lg:w-[750px] lg:h-[750px] select-none pointer-events-none"
-        >
-          <img 
-            src={logoSrc} 
-            alt="Piya Studio Ambient Watermark"
-            className="w-full h-full object-contain filter drop-shadow-[0_0_60px_rgba(6,182,212,0.25)]"
-          />
-        </motion.div>
       </div>
 
       {/* =========================================================
@@ -1000,7 +981,7 @@ export const App: React.FC = () => {
                   : 'bg-slate-900/60 backdrop-blur-md border border-white/10 text-slate-200 shadow-black/40 hover:border-cyan-500/30'
               }`}
             >
-              <Sparkles size={15} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
+              <Sparkles size={15} className="text-amber-400" />
               <span className="tracking-wide font-medium">{t.hero.badge}</span>
             </motion.div>
 
@@ -1014,12 +995,12 @@ export const App: React.FC = () => {
               isLightMode={isLight}
             />
 
-            {/* Main Headline with Balanced Color Harmony */}
+            {/* Main Headline with Balanced Color Harmony (Smaller on mobile/tablet so it never overshadows the logo) */}
             <motion.h1 
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight max-w-4xl leading-[1.12] mb-6 drop-shadow-sm"
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-extrabold tracking-tight max-w-xl md:max-w-2xl lg:max-w-4xl leading-[1.18] mb-3.5 sm:mb-4 md:mb-5 lg:mb-6 drop-shadow-sm"
             >
               <span className={isLight ? "text-slate-950" : "text-white"}>
                 {t.hero.title}{' '}
@@ -1034,7 +1015,7 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className={`text-base sm:text-lg md:text-xl font-normal max-w-2xl mx-auto leading-relaxed mb-10 antialiased ${
+              className={`text-xs sm:text-sm md:text-base lg:text-xl font-normal max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl mx-auto leading-relaxed mb-7 sm:mb-8 lg:mb-10 antialiased ${
                 isLight ? 'text-slate-600' : 'text-slate-300'
               }`}
             >

@@ -736,8 +736,40 @@ const channels = [
   }
 ];
 
+const ALL_SUPPORTED_LANGS: Language[] = ['tr', 'zaz', 'ku', 'ckb', 'en', 'de'];
+
+function detectInitialLanguage(): Language {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    // 1. Check if URL path already specifies a valid language (e.g. /de/, /tr/, /en/)
+    const pathLang = window.location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
+    if (pathLang && (ALL_SUPPORTED_LANGS as string[]).includes(pathLang)) {
+      localStorage.setItem('lang', pathLang);
+      return pathLang as Language;
+    }
+
+    // 2. Check saved preference in localStorage
+    const saved = localStorage.getItem('lang') as Language | null;
+    if (saved && ALL_SUPPORTED_LANGS.includes(saved)) {
+      return saved;
+    }
+
+    // 3. Auto-detect from browser language ('de', 'tr', 'en' -> fallback 'en')
+    const supported = ['de', 'tr', 'en'];
+    const browser = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    const detected = (supported.includes(browser) ? browser : 'en') as Language;
+    localStorage.setItem('lang', detected);
+    if (!window.location.pathname.startsWith('/' + detected)) {
+      window.history.replaceState(null, '', '/' + detected + '/');
+    }
+    return detected;
+  } catch {
+    return 'en';
+  }
+}
+
 export const App: React.FC = () => {
-  const [lang, setLang] = useState<Language>('tr');
+  const [lang, setLang] = useState<Language>(detectInitialLanguage);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       const saved = localStorage.getItem('piya_theme');
@@ -761,6 +793,17 @@ export const App: React.FC = () => {
       return next;
     });
   };
+
+  // Persist selected language to localStorage and sync URL path
+  useEffect(() => {
+    try {
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+      if (!window.location.pathname.startsWith('/' + lang)) {
+        window.history.replaceState(null, '', '/' + lang + '/');
+      }
+    } catch {}
+  }, [lang]);
 
   const t = translations[lang];
   const featherSrc = featherImg || '/PiyaFeather.png';
@@ -1475,7 +1518,7 @@ export const App: React.FC = () => {
               {/* Quick Contact Link Card */}
               <div className="grid grid-cols-1 gap-4 mb-8">
                 <a 
-                  href="mailto:contact@piyastudio.com" 
+                  href="mailto:info@piyastudio.com" 
                   className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
                     isLight
                       ? 'bg-slate-50 border-slate-200 hover:border-cyan-400 hover:bg-slate-100'
@@ -1487,7 +1530,7 @@ export const App: React.FC = () => {
                   </div>
                   <div className="flex flex-col">
                     <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>E-Posta</span>
-                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>contact@piyastudio.com</span>
+                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>info@piyastudio.com</span>
                   </div>
                 </a>
               </div>
@@ -1784,7 +1827,7 @@ export const App: React.FC = () => {
                 <YoutubeIcon className="w-5 h-5" />
               </a>
               <a
-                href="mailto:contact@piyastudio.com"
+                href="mailto:info@piyastudio.com"
                 className={`p-3 rounded-full hover:bg-cyan-500 hover:text-black transition-colors border ${
                   isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
                 }`}

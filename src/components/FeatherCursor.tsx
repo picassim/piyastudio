@@ -11,6 +11,8 @@ interface DotParticle {
   alpha: number;
   life: number;
   maxLife: number;
+  twinklePhase: number;
+  twinkleSpeed: number;
 }
 
 // Authentic Piya Studio logo particle colors (Orange, Emerald, Cyan, Sky, Violet/Purple)
@@ -54,20 +56,42 @@ export const FeatherCursor: React.FC = () => {
     if (!ctx) return;
 
     let animId: number;
-    let lastTouchTime = 0;
+    let isTouchDeviceDetected = false;
+    let isPointerDownOnMobile = false;
     let touchFadeTimeout: ReturnType<typeof setTimeout> | null = null;
+    let magicBurstInterval: ReturnType<typeof setInterval> | null = null;
+
+    // Detect Mobile (Phone) & Tablet (both real touch hardware and mobile/tablet viewport <= 1024px)
+    const isMobileOrTablet = () => {
+      return (
+        isTouchDeviceDetected ||
+        window.matchMedia('(hover: none), (pointer: coarse)').matches ||
+        window.innerWidth <= 1024
+      );
+    };
 
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      // If switched into mobile/tablet size, hide persistent cursor immediately
+      if (isMobileOrTablet() && !isPointerDownOnMobile) {
+        cursorEl.style.opacity = '0';
+      }
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Emit particles strictly from the middle-to-top left contour of the feather
+    // Emit sparkling particles strictly from the middle-to-top left contour of the feather
     // matching the exact emission zone in the Piya Studio logo
-    const emitFeatherParticles = (x: number, y: number, dx: number, dy: number, count: number) => {
+    const emitFeatherParticles = (
+      x: number,
+      y: number,
+      dx: number,
+      dy: number,
+      count: number,
+      magicSparkleBoost = false
+    ) => {
       const rad = (physicsRef.current.angle * Math.PI) / 180;
       const cosA = Math.cos(rad);
       const sinA = Math.sin(rad);
@@ -84,39 +108,113 @@ export const FeatherCursor: React.FC = () => {
         const spawnX = x + (localX * cosA - localY * sinA);
         const spawnY = y + (localX * sinA + localY * cosA);
 
-        // Drift slightly outward from the left edge of the feather (like the logo) + trail velocity
-        const outwardSpeed = 0.4 + Math.random() * 0.95;
-        const jitterAngle = (Math.random() - 0.5) * 1.1;
+        // Drift outward from the left edge of the feather (like the logo) + trail velocity
+        const outwardSpeed = (magicSparkleBoost ? 0.55 : 0.4) + Math.random() * (magicSparkleBoost ? 1.35 : 0.95);
+        const jitterAngle = (Math.random() - 0.5) * 1.25;
         const outDirX = -Math.cos(rad + jitterAngle);
         const outDirY = -Math.sin(rad + jitterAngle);
 
         particlesRef.current.push({
           x: spawnX,
           y: spawnY,
-          radius: 1.15 + Math.random() * 1.45,
+          radius: 1.15 + Math.random() * 1.5,
           vx: outDirX * outwardSpeed - (dx * 0.07),
-          vy: outDirY * outwardSpeed - (dy * 0.07) + (Math.random() - 0.5) * 0.35,
+          vy: outDirY * outwardSpeed - (dy * 0.07) + (Math.random() - 0.5) * 0.4,
           color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
-          alpha: 0.95,
+          alpha: 1,
           life: 0,
-          maxLife: 24 + Math.floor(Math.random() * 22)
+          maxLife: (magicSparkleBoost ? 30 : 24) + Math.floor(Math.random() * 24),
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.22 + Math.random() * 0.28
         });
       }
     };
 
+    // Start a magical appear + sparkle + fade-out sequence at (x, y) for Mobile & Tablet
+    const showMobileMagicFeather = (x: number, y: number, isInitialTap: boolean) => {
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+        touchFadeTimeout = null;
+      }
+      if (magicBurstInterval) {
+        clearInterval(magicBurstInterval);
+        magicBurstInterval = null;
+      }
+
+      cursorEl.style.transition = 'opacity 0.14s ease-out';
+      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
+      cursorEl.style.opacity = '1';
+
+      if (isInitialTap) {
+        // Magical pop-in scale & gentle feather swing on touch
+        physicsRef.current.scale = 0.78;
+        physicsRef.current.targetScale = 1.08;
+        physicsRef.current.angularVelocity = -6.5;
+        emitFeatherParticles(x, y, 0, 0, 12, true);
+
+        // Continue sparkling from the feather for ~320ms so single taps shimmer like magic
+        let burstCount = 0;
+        magicBurstInterval = setInterval(() => {
+          burstCount++;
+          const currX = lastPosRef.current.x >= 0 ? lastPosRef.current.x : x;
+          const currY = lastPosRef.current.y >= 0 ? lastPosRef.current.y : y;
+          physicsRef.current.angularVelocity += (burstCount % 2 === 0 ? 3.2 : -2.8);
+          emitFeatherParticles(currX, currY, 0, 0, 6, true);
+          if (burstCount >= 4 && magicBurstInterval) {
+            clearInterval(magicBurstInterval);
+            magicBurstInterval = null;
+          }
+        }, 75);
+      }
+    };
+
+    const scheduleMobileFadeOut = () => {
+      if (touchFadeTimeout) {
+        clearTimeout(touchFadeTimeout);
+      }
+      // Keep the feather visible briefly while sparkling, then smoothly vanish like magic
+      touchFadeTimeout = setTimeout(() => {
+        if (magicBurstInterval) {
+          clearInterval(magicBurstInterval);
+          magicBurstInterval = null;
+        }
+        physicsRef.current.targetScale = 0.85;
+        cursorEl.style.transition = 'opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+        cursorEl.style.opacity = '0';
+        lastPosRef.current = { x: -100, y: -100 };
+      }, 380);
+    };
+
     // Track desktop mouse movement & apply aerodynamic drag to feather head
     const onMouseMove = (e: MouseEvent) => {
-      // Ignore synthetic mouse events fired by mobile/tablet browsers after touch
-      if (performance.now() - lastTouchTime < 800) return;
-
       const { clientX: x, clientY: y } = e;
+
+      // On mobile & tablet: NEVER show cursor on hover/mousemove unless actively dragging a press in emulator
+      if (isMobileOrTablet()) {
+        if (!isPointerDownOnMobile) return;
+
+        cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
+        if (lastPosRef.current.x >= 0) {
+          const dx = x - lastPosRef.current.x;
+          const dy = y - lastPosRef.current.y;
+          const dist = Math.hypot(dx, dy);
+          const horizontalImpulse = -dx * 0.36;
+          const verticalImpulse = (dy * 0.08) * (physicsRef.current.angle >= 0 ? 1 : -1);
+          physicsRef.current.angularVelocity += Math.max(-7, Math.min(7, horizontalImpulse + verticalImpulse));
+          if (dist > 1.2) {
+            emitFeatherParticles(x, y, dx, dy, Math.min(Math.floor(dist / 2.8) + 1, 6), true);
+          }
+        }
+        lastPosRef.current = { x, y };
+        return;
+      }
 
       if (touchFadeTimeout) {
         clearTimeout(touchFadeTimeout);
         touchFadeTimeout = null;
       }
 
-      // Anchor the cursor so the quill stem base (53% X, 98% Y of 38px) is held right at (x, y)
+      // Desktop continuous feather cursor anchored at quill stem base (53% X, 98% Y)
       cursorEl.style.transition = 'opacity 0.2s ease-out';
       cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
       cursorEl.style.opacity = '1';
@@ -135,13 +233,13 @@ export const FeatherCursor: React.FC = () => {
 
         if (dist > 1.4) {
           const count = Math.min(Math.floor(dist / 3.0) + 1, 6);
-          emitFeatherParticles(x, y, dx, dy, count);
+          emitFeatherParticles(x, y, dx, dy, count, false);
         }
       }
 
       lastPosRef.current = { x, y };
 
-      // Check for interactive targets
+      // Check for interactive targets on desktop
       const target = e.target as HTMLElement | null;
       if (target) {
         const isInteractive = target.closest('a, button, input, textarea, select, [role="button"], .cursor-pointer') !== null;
@@ -149,14 +247,30 @@ export const FeatherCursor: React.FC = () => {
       }
     };
 
-    const onMouseDown = () => {
-      if (performance.now() - lastTouchTime < 800) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (isTouchDeviceDetected) return;
+
+      if (isMobileOrTablet()) {
+        // Support testing mobile/tablet viewport in browser: appear on click/tap & sparkle
+        isPointerDownOnMobile = true;
+        lastPosRef.current = { x: e.clientX, y: e.clientY };
+        showMobileMagicFeather(e.clientX, e.clientY, true);
+        return;
+      }
+
       physicsRef.current.isPressing = true;
       physicsRef.current.angularVelocity -= 4;
     };
 
     const onMouseUp = () => {
-      if (performance.now() - lastTouchTime < 800) return;
+      if (isTouchDeviceDetected) return;
+
+      if (isMobileOrTablet()) {
+        isPointerDownOnMobile = false;
+        scheduleMobileFadeOut();
+        return;
+      }
+
       physicsRef.current.isPressing = false;
     };
 
@@ -165,47 +279,29 @@ export const FeatherCursor: React.FC = () => {
       cursorEl.style.opacity = '0';
     };
 
-    // Mobile & Tablet touch handlers: appear on touch, scatter particles, then slowly fade out
+    // Real Mobile & Tablet touch handlers: appear ONLY on touch, sparkle from feather, then magically vanish
     const onTouchStart = (e: TouchEvent) => {
-      lastTouchTime = performance.now();
+      isTouchDeviceDetected = true;
+      isPointerDownOnMobile = true;
       if (e.touches.length === 0) return;
 
       const touch = e.touches[0];
       const x = touch.clientX;
       const y = touch.clientY;
 
-      if (touchFadeTimeout) {
-        clearTimeout(touchFadeTimeout);
-        touchFadeTimeout = null;
-      }
-
-      cursorEl.style.transition = 'opacity 0.16s ease-out';
-      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
-      cursorEl.style.opacity = '1';
-
-      // Give the feather a natural sway and scatter particles immediately on tap
-      physicsRef.current.angularVelocity -= 5.5;
-      emitFeatherParticles(x, y, 0, 0, 11);
-
       lastPosRef.current = { x, y };
+      showMobileMagicFeather(x, y, true);
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      lastTouchTime = performance.now();
+      isTouchDeviceDetected = true;
       if (e.touches.length === 0) return;
 
       const touch = e.touches[0];
       const x = touch.clientX;
       const y = touch.clientY;
 
-      if (touchFadeTimeout) {
-        clearTimeout(touchFadeTimeout);
-        touchFadeTimeout = null;
-      }
-
-      cursorEl.style.transition = 'opacity 0.16s ease-out';
-      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
-      cursorEl.style.opacity = '1';
+      showMobileMagicFeather(x, y, false);
 
       if (lastPosRef.current.x >= 0) {
         const dx = x - lastPosRef.current.x;
@@ -217,8 +313,8 @@ export const FeatherCursor: React.FC = () => {
         physicsRef.current.angularVelocity += Math.max(-7, Math.min(7, horizontalImpulse + verticalImpulse));
 
         if (dist > 1.2) {
-          const count = Math.min(Math.floor(dist / 2.8) + 1, 6);
-          emitFeatherParticles(x, y, dx, dy, count);
+          const count = Math.min(Math.floor(dist / 2.6) + 1, 7);
+          emitFeatherParticles(x, y, dx, dy, count, true);
         }
       }
 
@@ -226,19 +322,10 @@ export const FeatherCursor: React.FC = () => {
     };
 
     const onTouchEnd = () => {
-      lastTouchTime = performance.now();
+      isTouchDeviceDetected = true;
+      isPointerDownOnMobile = false;
       physicsRef.current.isPressing = false;
-
-      if (touchFadeTimeout) {
-        clearTimeout(touchFadeTimeout);
-      }
-
-      // Slowly fade out the feather cursor after touch finishes on phone/tablet
-      touchFadeTimeout = setTimeout(() => {
-        cursorEl.style.transition = 'opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
-        cursorEl.style.opacity = '0';
-        lastPosRef.current = { x: -100, y: -100 };
-      }, 140);
+      scheduleMobileFadeOut();
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -250,7 +337,7 @@ export const FeatherCursor: React.FC = () => {
     window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-    // 60FPS Feather Spring Oscillation + Micro-Particle Simulation
+    // 60FPS Feather Spring Oscillation + Sparkling Particle Simulation
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -279,8 +366,10 @@ export const FeatherCursor: React.FC = () => {
         phys.angularVelocity *= -0.3;
       }
 
-      // Smooth scale interpolation for click/hover states
-      phys.targetScale = phys.isPressing ? 0.88 : phys.isHovering ? 1.14 : 1.0;
+      // Smooth scale interpolation
+      if (!isMobileOrTablet()) {
+        phys.targetScale = phys.isPressing ? 0.88 : phys.isHovering ? 1.14 : 1.0;
+      }
       phys.scale += (phys.targetScale - phys.scale) * 0.2;
 
       // Subtle aerodynamic flex (skew) proportional to angular velocity
@@ -288,7 +377,7 @@ export const FeatherCursor: React.FC = () => {
 
       featherInnerEl.style.transform = `rotate(${phys.angle.toFixed(2)}deg) skewX(${flexSkew.toFixed(2)}deg) scale(${phys.scale.toFixed(3)})`;
 
-      // 2. Render Micro-Grain Dot Particles
+      // 2. Render Sparkling Logo Particles
       const particles = particlesRef.current;
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -297,19 +386,32 @@ export const FeatherCursor: React.FC = () => {
         p.y += p.vy;
         p.vx *= 0.94;
         p.vy *= 0.94;
+        p.twinklePhase += p.twinkleSpeed;
 
-        p.alpha = Math.max(0, 1 - p.life / p.maxLife);
+        // Magical twinkle modulation (parıldama efekti)
+        const lifeRatio = 1 - p.life / p.maxLife;
+        const twinkle = 0.65 + 0.35 * Math.sin(p.twinklePhase);
+        p.alpha = Math.max(0, lifeRatio * twinkle);
 
         ctx.save();
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = 6;
         ctx.shadowColor = p.color;
 
-        // Fine circular grain (küçük nokta partikül taneciği)
+        // Glowing circular particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        // Bright sparkle core when twinkling peaks
+        if (twinkle > 0.88 && lifeRatio > 0.25) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.restore();
 
         if (p.life >= p.maxLife) {
@@ -317,8 +419,8 @@ export const FeatherCursor: React.FC = () => {
         }
       }
 
-      if (particles.length > 110) {
-        particles.splice(0, particles.length - 110);
+      if (particles.length > 130) {
+        particles.splice(0, particles.length - 130);
       }
 
       animId = requestAnimationFrame(render);
@@ -329,6 +431,7 @@ export const FeatherCursor: React.FC = () => {
     return () => {
       cancelAnimationFrame(animId);
       if (touchFadeTimeout) clearTimeout(touchFadeTimeout);
+      if (magicBurstInterval) clearInterval(magicBurstInterval);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
@@ -349,7 +452,7 @@ export const FeatherCursor: React.FC = () => {
         className="fixed inset-0 pointer-events-none z-[9998]"
       />
 
-      {/* Piya Studio Feather Custom Cursor (Held from quill stem base) */}
+      {/* Piya Studio Feather Custom Cursor / Mobile Touch Magic Emblem */}
       <div
         ref={cursorRef}
         className="fixed top-0 left-0 pointer-events-none z-[9999] select-none will-change-transform"
@@ -370,7 +473,7 @@ export const FeatherCursor: React.FC = () => {
           <img
             src={featherCleanImg}
             alt="Piya Studio Feather Cursor"
-            className="w-[38px] h-[38px] object-contain drop-shadow-[0_2px_8px_rgba(0,242,254,0.6)] filter brightness-110"
+            className="w-[38px] h-[38px] object-contain drop-shadow-[0_2px_10px_rgba(0,242,254,0.7)] filter brightness-110"
             draggable={false}
           />
         </div>

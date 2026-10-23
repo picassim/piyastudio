@@ -843,35 +843,35 @@ export const App: React.FC = () => {
             : 'bg-transparent py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex justify-between items-center gap-2">
           
-          {/* Animated Logo + Brand Title */}
-          <a href="#" className="flex items-center gap-3.5 group">
+          {/* Animated Logo + Brand Title (Prominent Logo & Compact Text on Mobile) */}
+          <a href="#" className="flex items-center gap-2.5 sm:gap-3.5 group shrink-0">
             <motion.div 
               whileHover={{ scale: 1.06, rotate: 2 }}
               whileTap={{ scale: 0.96 }}
-              className="relative p-1.5 rounded-2xl bg-white shadow-lg shadow-white/20 border border-white/80 flex items-center justify-center transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.45)]"
+              className="relative w-11 h-11 sm:w-12 sm:h-12 p-1.5 rounded-2xl bg-white shadow-[0_2px_18px_rgba(6,182,212,0.3)] border-2 border-cyan-400/40 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(6,182,212,0.5)]"
             >
               <img 
-                src={featherSrc} 
+                src={featherCleanSrc} 
                 alt="Piya Studio Logo" 
-                className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105" 
+                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" 
               />
-              <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#080c14] animate-pulse" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#080c14] animate-pulse" />
             </motion.div>
             
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className={`text-xl sm:text-2xl font-bold tracking-tight font-sans transition-colors ${
+              <div className="flex items-center gap-1">
+                <span className={`text-sm sm:text-xl lg:text-2xl font-extrabold tracking-tight font-sans transition-colors ${
                   isLight ? 'text-slate-950 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
                 }`}>
                   PIYA
                 </span>
-                <span className="text-xl sm:text-2xl font-bold tracking-tight font-sans text-gradient-gold">
+                <span className="text-sm sm:text-xl lg:text-2xl font-extrabold tracking-tight font-sans text-gradient-gold">
                   STUDIO
                 </span>
               </div>
-              <span className={`text-[10px] font-mono tracking-widest uppercase -mt-0.5 ${
+              <span className={`text-[8px] sm:text-[10px] font-mono tracking-wider sm:tracking-widest uppercase -mt-0.5 ${
                 isLight ? 'text-slate-500' : 'text-slate-400'
               }`}>
                 Animation & IP Craft
@@ -879,20 +879,20 @@ export const App: React.FC = () => {
             </div>
           </a>
 
-          {/* Minimal Desktop Navigation: Multilingual Selector + Theme Toggle + Contact Button */}
-          <div className="hidden sm:flex items-center gap-3.5">
-            {/* Multilingual Selector Pills with Oak Acorn for Zazaki (ZA) */}
+          {/* Minimal Desktop & Tablet Navigation: Multilingual Selector + Theme Toggle */}
+          <div className="hidden sm:flex items-center gap-2 lg:gap-3.5">
+            {/* Multilingual Selector Pills with Oak Acorn for Zazaki (ZA) & Pomegranate for Sorani (SO) */}
             <div className={`flex items-center rounded-full p-1 shadow-inner backdrop-blur-md transition-colors ${
               isLight ? 'bg-slate-100 border border-slate-200' : 'bg-white/5 border border-white/10'
             }`}>
-              <div className="px-2 text-slate-400 flex items-center gap-1">
-                <Globe size={14} className="text-cyan-400" />
+              <div className="px-1.5 lg:px-2 text-slate-400 hidden md:flex items-center gap-1">
+                <Globe size={13} className="text-cyan-400" />
               </div>
               {languages.map((l) => (
                 <button
                   key={l.code}
                   onClick={() => setLang(l.code)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-full transition-all duration-200 flex items-center gap-1.5 ${
+                  className={`px-2 lg:px-2.5 py-1 text-[11px] lg:text-xs font-semibold rounded-full transition-all duration-200 flex items-center gap-1 ${
                     lang === l.code
                       ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-black font-bold shadow-md shadow-cyan-500/25'
                       : isLight
@@ -1099,154 +1099,118 @@ export const App: React.FC = () => {
         {/* =========================================================
             FEATURED CONTENT: YOUTUBE ANIMATION CHANNELS
         ========================================================= */}
-        <section id="content" className="py-24 px-5 sm:px-8 relative">
+        <section id="content" className="py-16 sm:py-20 lg:py-24 px-3.5 sm:px-3.5 lg:px-8 relative">
           <div className="max-w-7xl mx-auto">
             
-            <div className="flex flex-col items-center text-center mb-16">
-              <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
+            <div className="flex flex-col items-center text-center mb-10 sm:mb-12">
+              <span className={`text-[11px] font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2.5 ${
                 isLight ? 'bg-cyan-100 text-cyan-800 border border-cyan-300' : 'text-cyan-400 bg-cyan-950/60 border border-cyan-500/30'
               }`}>
                 {t.contentSection.badge}
               </span>
-              <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 ${
+              <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mb-3 ${
                 isLight ? 'text-slate-950' : 'text-white'
               }`}>
                 {t.contentSection.title}
               </h2>
-              <p className={`max-w-2xl text-base sm:text-lg ${
+              <p className={`max-w-xl text-xs sm:text-sm lg:text-base leading-relaxed ${
                 isLight ? 'text-slate-600' : 'text-slate-400'
               }`}>
                 {t.contentSection.subtitle}
               </p>
             </div>
 
-            {/* Three Channel Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Three Channel Cards - Edge-to-Edge Prominent Video Windows & Centered YouTube CTA */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-7">
               {channels.map((ch, idx) => (
-                  <motion.div
-                    key={ch.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.15, duration: 0.6 }}
-                    className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-2xl border ${
-                      isLight 
-                        ? 'bg-white border-slate-200/90 shadow-md hover:border-cyan-500/50 hover:shadow-cyan-500/10'
-                        : 'glass-panel border-white/10 hover:border-cyan-400/50 hover:shadow-cyan-500/15'
-                    }`}
-                  >
-                    {/* Top Ambient Light Accent */}
-                    <div className={`absolute top-0 left-0 right-0 h-36 bg-gradient-to-b ${ch.color} pointer-events-none opacity-40`} />
+                <motion.div
+                  key={ch.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.12, duration: 0.5 }}
+                  className={`group relative rounded-2xl lg:rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-2xl border ${
+                    isLight 
+                      ? 'bg-white border-slate-200/90 shadow-md hover:border-cyan-500/50 hover:shadow-cyan-500/10'
+                      : 'glass-panel border-white/15 hover:border-cyan-400/60 hover:shadow-cyan-500/20'
+                  }`}
+                >
+                  <div>
+                    {/* Edge-to-Edge Prominent Video Window (Larger & More Visible on Tablet & All Screens) */}
+                    <div 
+                      onClick={() => setActivePreview(ch.id)}
+                      className={`relative aspect-video sm:aspect-[16/11] lg:aspect-video w-full overflow-hidden border-b transition-all cursor-pointer group/thumb ${
+                        isLight ? 'bg-slate-900 border-slate-200' : 'bg-slate-950 border-white/10'
+                      }`}
+                      title={`${ch.name} - ${ch.videoTitle} önizlemesini aç`}
+                    >
+                      {/* Real YouTube Video Thumbnail */}
+                      <img 
+                        src={`https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`}
+                        alt={`${ch.name} - ${ch.videoTitle}`}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                        loading="lazy"
+                      />
 
-                    <div>
-                      {/* Digital Stream Header: Tag + Tech Readout */}
-                      <div className="flex items-center justify-between mb-4 relative z-10">
-                        <div className="flex items-center gap-2">
-                          <span className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border ${
-                            isLight ? 'bg-slate-100 text-cyan-800 border-slate-200' : 'bg-white/10 text-cyan-300 border-white/10'
-                          }`}>
-                            {ch.tag}
-                          </span>
-                          <span className="text-[10px] font-mono text-slate-400">
-                            SYS.0{idx + 1}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-red-500 font-semibold px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20">
-                          <YoutubeIcon className="w-3.5 h-3.5 text-red-500" />
-                          <span>{ch.subscribers}</span>
-                        </div>
+                      {/* Subtle Bottom Vignette Only for Song Title Legibility */}
+                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
+
+                      {/* Prominent Center Play Button */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="w-11 h-11 sm:w-11 sm:h-11 lg:w-13 lg:h-13 bg-red-600/95 group-hover/thumb:bg-red-500 rounded-full text-white shadow-xl shadow-black/60 transform group-hover/thumb:scale-110 transition-all duration-300 flex items-center justify-center border-2 border-white/30">
+                          <Play size={18} fill="currentColor" className="ml-0.5" />
+                        </span>
                       </div>
 
-                      {/* Animated Channel Art Showcase Banner with Real YouTube Thumbnail */}
-                      <div 
-                        onClick={() => setActivePreview(ch.id)}
-                        className={`relative aspect-video rounded-2xl overflow-hidden mb-5 border transition-all cursor-pointer group/thumb ${
-                          isLight ? 'bg-slate-100 border-slate-200 group-hover:border-cyan-500/50' : 'bg-slate-900 border-white/10 group-hover:border-cyan-400/50'
-                        }`}
-                        title={`${ch.name} video önizlemesini aç`}
-                      >
-                        {/* Real YouTube Video Thumbnail */}
-                        <img 
-                          src={`https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`}
-                          alt={`${ch.name} Video Önizleme`}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
-                          loading="lazy"
-                        />
-
-                        {/* High-tech Gradient Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                        {/* Top Badges over Thumbnail */}
-                        <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10px] font-mono font-bold">
-                          <Film size={12} className="text-cyan-400" />
-                          <span>4K VIDEO</span>
-                        </div>
-
-                        {/* Bottom Info over Thumbnail */}
-                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-white drop-shadow-md truncate">
-                            {ch.videoTitle}
-                          </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-red-600 text-white font-bold shrink-0">
-                            HD
-                          </span>
-                        </div>
-
-                        {/* Interactive Play Hover Overlay */}
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                          <span className="p-3.5 bg-red-600 rounded-full text-white shadow-xl transform scale-95 group-hover/thumb:scale-110 transition-transform flex items-center justify-center">
-                            <Play size={22} fill="currentColor" />
-                          </span>
-                        </div>
+                      {/* Clean Song Title Bar at Bottom of Video */}
+                      <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between gap-1.5 pointer-events-none">
+                        <span className="text-[11px] sm:text-xs font-bold text-white drop-shadow-md truncate">
+                          {ch.videoTitle}
+                        </span>
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/75 text-cyan-300 border border-white/20 font-semibold shrink-0">
+                          {ch.subscribers}
+                        </span>
                       </div>
-
-                      {/* Title & Description */}
-                      <div className="relative z-10 mb-5">
-                        <div className="flex items-center justify-between mb-1.5">
-                          <h3 className={`text-2xl font-bold transition-colors ${
-                            isLight ? 'text-slate-900 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
-                          }`}>
-                            {ch.name}
-                          </h3>
-                          <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{ch.handle}</span>
-                        </div>
-                        <p className={`text-xs sm:text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                          {lang === 'en' ? ch.descEn : ch.descTr}
-                        </p>
-                      </div>
-
                     </div>
 
-                    {/* Actions: Direct Link + Modal */}
-                    <div className={`flex items-center gap-3 pt-4 border-t relative z-10 ${
-                      isLight ? 'border-slate-200' : 'border-white/10'
-                    }`}>
-                      <a
-                        href={ch.videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition-colors shadow-md shadow-red-600/20"
-                        title={`${ch.videoTitle} videosunu YouTube'da aç`}
-                      >
-                        <YoutubeIcon className="w-4 h-4" />
-                        <span>{t.contentSection.watchButton}</span>
-                        <ExternalLink size={13} />
-                      </a>
+                    {/* Compact, Clean Text Content Below Video */}
+                    <div className="p-3.5 sm:p-3 lg:p-5 pb-2.5 sm:pb-2.5 lg:pb-3.5 relative z-10">
+                      <div className="flex items-baseline justify-between gap-1.5 mb-1">
+                        <h3 className={`text-sm sm:text-sm lg:text-lg font-bold tracking-tight truncate transition-colors ${
+                          isLight ? 'text-slate-900 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
+                        }`}>
+                          {ch.name}
+                        </h3>
+                        <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {ch.handle}
+                        </span>
+                      </div>
 
-                      <button
-                        onClick={() => setActivePreview(ch.id)}
-                        className={`inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl text-xs font-semibold border transition-colors ${
-                          isLight
-                            ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
-                            : 'bg-white/5 hover:bg-white/15 text-slate-200 border-white/10'
-                        }`}
-                        title={t.contentSection.previewButton}
-                      >
-                        <Play size={14} className="text-cyan-400" />
-                        <span>{t.contentSection.previewButton}</span>
-                      </button>
+                      <p className={`text-[11px] sm:text-[11px] lg:text-xs leading-relaxed line-clamp-2 ${
+                        isLight ? 'text-slate-600' : 'text-slate-300/90'
+                      }`}>
+                        {lang === 'en' ? ch.descEn : ch.descTr}
+                      </p>
                     </div>
-                  </motion.div>
+                  </div>
+
+                  {/* Single Centered "YouTube'da İzle" Button */}
+                  <div className={`px-3.5 sm:px-3 lg:px-5 pb-3.5 sm:pb-3 lg:pb-5 pt-2.5 border-t flex items-center justify-center relative z-10 ${
+                    isLight ? 'border-slate-100' : 'border-white/10'
+                  }`}>
+                    <a
+                      href={ch.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition-all shadow-md shadow-red-600/20 text-center"
+                      title={`${ch.videoTitle} videosunu YouTube'da aç`}
+                    >
+                      <YoutubeIcon className="w-4 h-4 shrink-0" />
+                      <span>{t.contentSection.watchButton}</span>
+                      <ExternalLink size={12} className="shrink-0 opacity-85" />
+                    </a>
+                  </div>
+                </motion.div>
               ))}
             </div>
 
@@ -1304,7 +1268,7 @@ export const App: React.FC = () => {
                       isLight ? 'text-slate-900' : 'text-white'
                     }`}>PIYA STUDIO</h4>
                     <span className="text-xs font-mono text-cyan-500 mt-1 uppercase tracking-widest font-semibold">
-                      Animation • Production • Multilingual IP
+                      Animation • Production • Multilingual IP • Ajans
                     </span>
                   </div>
 
@@ -1598,14 +1562,10 @@ export const App: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                  <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    Kürtçe, Zazaca, Türkçe, İngilizce ve Almanca yanıt verebiliriz.
-                  </span>
-
+                <div className="flex items-center justify-center pt-2">
                   <button 
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all"
                   >
                     <Send size={16} />
                     <span>{t.contact.button}</span>

@@ -677,9 +677,9 @@ const translations: Record<Language, Content> = {
 
 const languages: { code: Language; displayCode: string; label: string; isAcorn?: boolean; isPomegranate?: boolean; flag: string }[] = [
   { code: 'tr', displayCode: 'TR', label: 'Türkçe', flag: '🇹🇷' },
+  { code: 'zaz', displayCode: 'ZA', label: 'Zazakî', isAcorn: true, flag: '🌰' },
   { code: 'ku', displayCode: 'KU', label: 'Kurmancî', flag: '☀️' },
   { code: 'ckb', displayCode: 'SO', label: 'Soranî', isPomegranate: true, flag: '🔴' },
-  { code: 'zaz', displayCode: 'ZA', label: 'Zazakî', isAcorn: true, flag: '🌰' },
   { code: 'en', displayCode: 'EN', label: 'English', flag: '🇬🇧' },
   { code: 'de', displayCode: 'DE', label: 'Deutsch', flag: '🇩🇪' }
 ];
@@ -704,8 +704,8 @@ const channels = [
   },
   {
     id: 'pinpinokids',
-    name: 'Pinpino Kids',
-    handle: '@Pinpinokids',
+    name: 'Pinpinok Kids',
+    handle: '@PinpinokKids',
     url: 'https://www.youtube.com/@Pinpinokids',
     videoId: 'B_yv0aYLSUY',
     videoTitle: 'Kurdî Hilbijêre',
@@ -1827,7 +1827,7 @@ export const App: React.FC = () => {
                 className={`p-3 rounded-full hover:bg-amber-500 hover:text-black transition-colors border ${
                   isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
                 }`}
-                title="Pinpino Kids YouTube"
+                title="Pinpinok Kids YouTube"
               >
                 <YoutubeIcon className="w-5 h-5" />
               </a>

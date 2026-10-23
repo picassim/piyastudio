@@ -23,6 +23,7 @@ interface HeroCinematicLogoProps {
   featherCleanSrc: string;
   textSrc: string;
   nativeParticles: NativeParticle[];
+  isLightMode?: boolean;
 }
 
 interface DigitalPixel {
@@ -45,7 +46,8 @@ const PIXEL_PALETTE = ['#00f2fe', '#4facfe', '#a18cd1', '#ff9a44'];
 export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
   featherCleanSrc,
   textSrc,
-  nativeParticles
+  nativeParticles,
+  isLightMode = false
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -250,8 +252,9 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         }}
         className="absolute top-4 w-[480px] sm:w-[620px] h-[380px] sm:h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
         style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(0,242,254,0.32) 0%, rgba(161,140,209,0.22) 42%, rgba(255,154,68,0.18) 68%, transparent 82%)'
+          background: isLightMode
+            ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.18) 0%, rgba(161,140,209,0.12) 42%, rgba(255,154,68,0.1) 68%, transparent 82%)'
+            : 'radial-gradient(ellipse at center, rgba(0,242,254,0.32) 0%, rgba(161,140,209,0.22) 42%, rgba(255,154,68,0.18) 68%, transparent 82%)'
         }}
       />
 
@@ -268,8 +271,9 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         }}
         className="absolute top-12 w-[260px] sm:w-[320px] h-[260px] sm:h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
         style={{
-          background:
-            'radial-gradient(circle, rgba(0,242,254,0.45) 0%, rgba(79,172,254,0.28) 45%, rgba(161,140,209,0.2) 70%, transparent 85%)'
+          background: isLightMode
+            ? 'radial-gradient(circle, rgba(6,182,212,0.25) 0%, rgba(79,172,254,0.18) 45%, rgba(161,140,209,0.12) 70%, transparent 85%)'
+            : 'radial-gradient(circle, rgba(0,242,254,0.45) 0%, rgba(79,172,254,0.28) 45%, rgba(161,140,209,0.2) 70%, transparent 85%)'
         }}
       />
 
@@ -409,11 +413,15 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
           <img
             src={textSrc}
             alt="piya studio animation"
-            className="w-48 sm:w-60 md:w-72 h-auto object-contain filter drop-shadow-[0_0_18px_rgba(255,255,255,0.32)] drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] transition-all duration-300"
+            className="w-48 sm:w-60 md:w-72 h-auto object-contain transition-all duration-300"
             style={{
-              filter: isHovered
-                ? 'drop-shadow(0 0 24px rgba(255,255,255,0.5)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
-                : 'drop-shadow(0 0 18px rgba(255,255,255,0.32)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
+              filter: isLightMode
+                ? isHovered
+                  ? 'drop-shadow(0 4px 12px rgba(6,182,212,0.35)) drop-shadow(0 2px 4px rgba(0,0,0,0.15))'
+                  : 'drop-shadow(0 2px 6px rgba(0,0,0,0.12))'
+                : isHovered
+                  ? 'drop-shadow(0 0 24px rgba(255,255,255,0.5)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
+                  : 'drop-shadow(0 0 18px rgba(255,255,255,0.32)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
             }}
           />
         </div>

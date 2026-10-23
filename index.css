@@ -25,6 +25,25 @@ body {
   color: #f1f5f9;
   font-family: var(--font-sans);
   overflow-x: hidden;
+  cursor: none !important;
+}
+
+@media (any-pointer: fine) {
+  html,
+  body,
+  *,
+  *::before,
+  *::after,
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  [role="button"],
+  .cursor-pointer {
+    cursor: none !important;
+  }
 }
 
 .font-serif {

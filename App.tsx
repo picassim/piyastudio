@@ -15,12 +15,16 @@ import {
   ChevronRight,
   ExternalLink,
   Play,
+  Pause,
   CheckCircle2,
   Send,
   Volume2,
   Users,
   Palette,
-  MonitorPlay
+  MonitorPlay,
+  Sun,
+  Moon,
+  Radio
 } from 'lucide-react';
 
 import featherImg from './src/assets/PiyaFeather.png';
@@ -29,6 +33,7 @@ import textWhiteImg from './src/assets/PiyaTextWhite.png';
 import textImg from './src/assets/PiyaText.png';
 import logoAlpha from './src/assets/PiyaLogoAlpha.png';
 import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
+import { FeatherCursor } from './src/components/FeatherCursor';
 
 // Custom YouTube SVG
 const YoutubeIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
@@ -552,14 +557,16 @@ const languages: { code: Language; displayCode: string; label: string; isAcorn?:
   { code: 'de', displayCode: 'DE', label: 'Deutsch', flag: '🇩🇪' }
 ];
 
-// YouTube Channels Details
+// YouTube Channels Details with User-Specified Exact Video Links
 const channels = [
   {
     id: 'simorekids',
     name: 'Simore Kids',
     handle: '@SimoreKids',
     url: 'https://www.youtube.com/@SimoreKids',
-    videoId: 'c_qfL7V_8uY', // Sample friendly placeholder video or embed
+    videoId: 'bh7iG6yXOVU',
+    videoTitle: 'Zonê Ma',
+    videoUrl: 'https://www.youtube.com/watch?v=bh7iG6yXOVU',
     badge: 'Çok Dilli Çizgi Dizi & Şarkı',
     descTr: 'Kürtçe, Zazaca ve çok dilli eğitici çizgi seriler, neşeli çocuk şarkıları ve rengarenk animasyon maceraları.',
     descEn: 'Multilingual educational cartoon series, joyful nursery rhymes, and colorful adventures for kids.',
@@ -573,7 +580,9 @@ const channels = [
     name: 'Pinpino Kids',
     handle: '@Pinpinokids',
     url: 'https://www.youtube.com/@Pinpinokids',
-    videoId: 'bTqVqk7FSmY',
+    videoId: 'B_yv0aYLSUY',
+    videoTitle: 'Kurdî Hilbijêre',
+    videoUrl: 'https://www.youtube.com/watch?v=B_yv0aYLSUY',
     badge: 'Müzikli Masallar & Eğlence',
     descTr: 'Çocukların hayal dünyasını zenginleştiren ritmik melodiler, danslı klipler ve eğlenceli karakterler.',
     descEn: 'Lively rhythm songs, dance clips, and imaginative characters that enrich children’s creativity.',
@@ -587,7 +596,9 @@ const channels = [
     name: 'Şapşirik TV',
     handle: '@SapsirikTV',
     url: 'https://www.youtube.com/@SapsirikTV',
-    videoId: 'kJQP7kiw5Fk',
+    videoId: 'Bo9H6JotSlk',
+    videoTitle: 'Kar Yağıyor Çocuk Şarkısı | Lapa Lapa Yağan Kar Beni Mutlu Ediyor',
+    videoUrl: 'https://www.youtube.com/watch?v=Bo9H6JotSlk',
     badge: 'Komedi & Macera Animasyonu',
     descTr: 'Kahkaha dolu komik hikayeler, sevimli afacan karakterler ve ailece izlenebilecek çizgi animasyonlar.',
     descEn: 'Laugh-out-loud cartoon comedy, mischievous cute characters, and wholesome family animation.',
@@ -600,15 +611,34 @@ const channels = [
 
 export const App: React.FC = () => {
   const [lang, setLang] = useState<Language>('tr');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem('piya_theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [scrolled, setScrolled] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
   const [formSent, setFormSent] = useState(false);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
 
+  const isLight = theme === 'light';
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('piya_theme', next);
+      } catch {}
+      return next;
+    });
+  };
+
   const t = translations[lang];
   const featherSrc = featherImg || '/PiyaFeather.png';
   const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.png';
-  const textSrc = textWhiteImg || textImg || '/PiyaTextWhite.png';
+  const textSrc = isLight ? (textImg || '/PiyaText.png') : (textWhiteImg || textImg || '/PiyaTextWhite.png');
   const logoSrc = logoAlpha || '/PiyaLogoAlpha.png';
 
   useEffect(() => {
@@ -628,7 +658,11 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200 relative overflow-x-hidden">
+    <div className={`min-h-screen transition-colors duration-300 relative overflow-x-hidden ${
+      isLight ? 'bg-[#f8fafc] text-slate-900 selection:bg-cyan-500/20 selection:text-cyan-900' : 'bg-[#080c14] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200'
+    }`}>
+      {/* Interactive Feather Cursor with Glowing Digital Particle Trail */}
+      <FeatherCursor />
       
       {/* =========================================================
           BACKGROUND ANIMATED ATMOSPHERE & WATERMARK LOGO
@@ -676,7 +710,9 @@ export const App: React.FC = () => {
       <header 
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
           scrolled 
-            ? 'bg-[#090d16]/90 backdrop-blur-xl py-3 border-b border-white/10 shadow-2xl shadow-black/60' 
+            ? isLight
+              ? 'bg-white/90 backdrop-blur-xl py-3 border-b border-slate-200/80 shadow-md shadow-slate-900/5'
+              : 'bg-[#090d16]/90 backdrop-blur-xl py-3 border-b border-white/10 shadow-2xl shadow-black/60' 
             : 'bg-transparent py-5'
         }`}
       >
@@ -699,23 +735,29 @@ export const App: React.FC = () => {
             
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="text-xl sm:text-2xl font-bold tracking-tight font-sans text-white group-hover:text-cyan-300 transition-colors">
+                <span className={`text-xl sm:text-2xl font-bold tracking-tight font-sans transition-colors ${
+                  isLight ? 'text-slate-950 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
+                }`}>
                   PIYA
                 </span>
                 <span className="text-xl sm:text-2xl font-bold tracking-tight font-sans text-gradient-gold">
                   STUDIO
                 </span>
               </div>
-              <span className="text-[10px] font-mono tracking-widest text-slate-400 uppercase -mt-0.5">
+              <span className={`text-[10px] font-mono tracking-widest uppercase -mt-0.5 ${
+                isLight ? 'text-slate-500' : 'text-slate-400'
+              }`}>
                 Animation & IP Craft
               </span>
             </div>
           </a>
 
-          {/* Minimal Desktop Navigation: Multilingual Selector + Contact Button */}
-          <div className="hidden sm:flex items-center gap-5">
+          {/* Minimal Desktop Navigation: Multilingual Selector + Theme Toggle + Contact Button */}
+          <div className="hidden sm:flex items-center gap-3.5">
             {/* Multilingual Selector Pills with Oak Acorn for Zazaki (ZA) */}
-            <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1 shadow-inner backdrop-blur-md">
+            <div className={`flex items-center rounded-full p-1 shadow-inner backdrop-blur-md transition-colors ${
+              isLight ? 'bg-slate-100 border border-slate-200' : 'bg-white/5 border border-white/10'
+            }`}>
               <div className="px-2 text-slate-400 flex items-center gap-1">
                 <Globe size={14} className="text-cyan-400" />
               </div>
@@ -726,7 +768,9 @@ export const App: React.FC = () => {
                   className={`px-2.5 py-1 text-xs font-semibold rounded-full transition-all duration-200 flex items-center gap-1.5 ${
                     lang === l.code
                       ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-black font-bold shadow-md shadow-cyan-500/25'
-                      : 'text-slate-300 hover:text-white hover:bg-white/10'
+                      : isLight
+                        ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200/60'
+                        : 'text-slate-300 hover:text-white hover:bg-white/10'
                   }`}
                   title={`${l.label} (${l.displayCode})`}
                 >
@@ -742,38 +786,77 @@ export const App: React.FC = () => {
               ))}
             </div>
 
+            {/* Theme Switcher Toggle (Deep Night <-> Minimal Light) */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2 rounded-full border transition-all duration-200 flex items-center justify-center ${
+                isLight
+                  ? 'bg-white hover:bg-slate-100 text-amber-500 border-slate-200 shadow-sm hover:scale-105'
+                  : 'bg-white/5 hover:bg-white/10 text-cyan-300 border-white/10 shadow-inner hover:scale-105'
+              }`}
+              title={isLight ? 'Deep Night Teması' : 'Minimal Light Teması'}
+              aria-label="Toggle Color Theme"
+            >
+              {isLight ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-amber-500 hover:text-black border border-white/20 transition-all duration-300 shadow-sm"
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 shadow-sm ${
+                isLight
+                  ? 'bg-slate-900 text-white hover:bg-gradient-to-r hover:from-cyan-500 hover:to-amber-500 hover:text-black border border-slate-800'
+                  : 'bg-white/10 hover:bg-gradient-to-r hover:from-cyan-500 hover:to-amber-500 hover:text-black border border-white/20'
+              }`}
             >
               <span>{t.hero.contactCta}</span>
               <ChevronRight size={14} />
             </a>
           </div>
 
-          {/* Minimal Mobile Bar: Language Selector + Quick Contact */}
-          <div className="flex sm:hidden items-center gap-2.5">
+          {/* Minimal Mobile Bar: Theme Toggle + Language Selector + Quick Contact */}
+          <div className="flex sm:hidden items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              className={`p-1.5 rounded-full border transition-colors ${
+                isLight
+                  ? 'bg-white text-amber-500 border-slate-200 shadow-sm'
+                  : 'bg-white/5 text-cyan-300 border-white/10'
+              }`}
+              title={isLight ? 'Deep Night Teması' : 'Minimal Light Teması'}
+              aria-label="Toggle Color Theme"
+            >
+              {isLight ? <Moon size={14} /> : <Sun size={14} />}
+            </button>
+
             <div className="relative">
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value as Language)}
-                className="bg-white/10 border border-white/15 text-white text-xs font-semibold rounded-full px-3 py-1.5 appearance-none pr-7 outline-none cursor-pointer"
+                className={`border text-xs font-semibold rounded-full px-2.5 py-1.5 appearance-none pr-6 outline-none cursor-pointer ${
+                  isLight
+                    ? 'bg-white border-slate-200 text-slate-800 shadow-sm'
+                    : 'bg-white/10 border-white/15 text-white'
+                }`}
               >
                 {languages.map(l => (
-                  <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+                  <option key={l.code} value={l.code} className={isLight ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}>
                     {l.flag} {l.label} ({l.displayCode})
                   </option>
                 ))}
               </select>
-              <Globe size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
+              <Globe size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
             </div>
 
             <a
               href="#contact"
-              className="p-2 rounded-full bg-white/10 text-white hover:bg-cyan-500 hover:text-black transition-colors"
+              className={`p-1.5 rounded-full border transition-colors ${
+                isLight
+                  ? 'bg-slate-900 text-white hover:bg-cyan-500 hover:text-black border-slate-800'
+                  : 'bg-white/10 text-white hover:bg-cyan-500 hover:text-black border-white/10'
+              }`}
               title={t.hero.contactCta}
             >
-              <Send size={15} />
+              <Send size={14} />
             </a>
           </div>
         </div>
@@ -792,7 +875,11 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/10 text-xs sm:text-sm font-sans text-slate-200 mb-4 sm:mb-5 shadow-lg shadow-black/40 hover:border-cyan-500/30 transition-colors"
+              className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs sm:text-sm font-sans mb-4 sm:mb-5 shadow-lg transition-colors ${
+                isLight
+                  ? 'bg-white/80 backdrop-blur-md border border-slate-200 text-slate-700 shadow-slate-200/50'
+                  : 'bg-slate-900/60 backdrop-blur-md border border-white/10 text-slate-200 shadow-black/40 hover:border-cyan-500/30'
+              }`}
             >
               <Sparkles size={15} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
               <span className="tracking-wide font-medium">{t.hero.badge}</span>
@@ -805,6 +892,7 @@ export const App: React.FC = () => {
               featherCleanSrc={featherCleanSrc}
               textSrc={textSrc}
               nativeParticles={LOGO_NATIVE_PARTICLES}
+              isLightMode={isLight}
             />
 
             {/* Main Headline with Balanced Color Harmony */}
@@ -814,7 +902,7 @@ export const App: React.FC = () => {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight max-w-4xl leading-[1.12] mb-6 drop-shadow-sm"
             >
-              <span className="text-white">
+              <span className={isLight ? "text-slate-950" : "text-white"}>
                 {t.hero.title}{' '}
               </span>
               <span className="text-gradient-peacock block sm:inline drop-shadow-[0_0_30px_rgba(6,182,212,0.35)]">
@@ -827,7 +915,9 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="text-base sm:text-lg md:text-xl text-slate-300 font-normal max-w-2xl mx-auto leading-relaxed mb-10 antialiased"
+              className={`text-base sm:text-lg md:text-xl font-normal max-w-2xl mx-auto leading-relaxed mb-10 antialiased ${
+                isLight ? 'text-slate-600' : 'text-slate-300'
+              }`}
             >
               {t.hero.subtitle}
             </motion.p>
@@ -849,9 +939,13 @@ export const App: React.FC = () => {
 
               <a
                 href="#about"
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-sm glass-panel border border-white/20 text-white hover:bg-white/10 hover:border-cyan-400/40 transition-all duration-300"
+                className={`inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-sm transition-all duration-300 ${
+                  isLight
+                    ? 'bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 shadow-sm'
+                    : 'glass-panel border border-white/20 text-white hover:bg-white/10 hover:border-cyan-400/40'
+                }`}
               >
-                <Sparkles size={18} className="text-cyan-400" />
+                <Sparkles size={18} className="text-cyan-500" />
                 <span>{t.nav.about}</span>
               </a>
             </motion.div>
@@ -861,14 +955,20 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
-              className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-16 w-full max-w-4xl pt-10 border-t border-white/10"
+              className={`grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-16 w-full max-w-4xl pt-10 border-t ${
+                isLight ? 'border-slate-200' : 'border-white/10'
+              }`}
             >
               {t.stats.map((stat, i) => (
-                <div key={i} className="flex flex-col items-center p-3 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-300 font-mono">
+                <div key={i} className={`flex flex-col items-center p-3 rounded-2xl transition-colors ${
+                  isLight ? 'bg-white border border-slate-200 shadow-sm' : 'bg-white/[0.02] border border-white/5'
+                }`}>
+                  <span className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-amber-500 font-mono">
                     {stat.number}
                   </span>
-                  <span className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">{stat.label}</span>
+                  <span className={`text-xs sm:text-sm mt-1 font-medium ${
+                    isLight ? 'text-slate-600' : 'text-slate-400'
+                  }`}>{stat.label}</span>
                 </div>
               ))}
             </motion.div>
@@ -884,13 +984,19 @@ export const App: React.FC = () => {
           <div className="max-w-7xl mx-auto">
             
             <div className="flex flex-col items-center text-center mb-16">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-cyan-400 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 mb-3">
+              <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
+                isLight ? 'bg-cyan-100 text-cyan-800 border border-cyan-300' : 'text-cyan-400 bg-cyan-950/60 border border-cyan-500/30'
+              }`}>
                 {t.contentSection.badge}
               </span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+              <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 ${
+                isLight ? 'text-slate-950' : 'text-white'
+              }`}>
                 {t.contentSection.title}
               </h2>
-              <p className="text-slate-400 max-w-2xl text-base sm:text-lg">
+              <p className={`max-w-2xl text-base sm:text-lg ${
+                isLight ? 'text-slate-600' : 'text-slate-400'
+              }`}>
                 {t.contentSection.subtitle}
               </p>
             </div>
@@ -898,88 +1004,130 @@ export const App: React.FC = () => {
             {/* Three Channel Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {channels.map((ch, idx) => (
-                <motion.div
-                  key={ch.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.15, duration: 0.6 }}
-                  className="group relative rounded-3xl glass-panel p-6 sm:p-7 flex flex-col justify-between overflow-hidden border border-white/10 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10"
-                >
-                  {/* Channel Top Gradient Ambient Accent */}
-                  <div className={`absolute top-0 left-0 right-0 h-36 bg-gradient-to-b ${ch.color} pointer-events-none`} />
+                  <motion.div
+                    key={ch.id}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx * 0.15, duration: 0.6 }}
+                    className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-2xl border ${
+                      isLight 
+                        ? 'bg-white border-slate-200/90 shadow-md hover:border-cyan-500/50 hover:shadow-cyan-500/10'
+                        : 'glass-panel border-white/10 hover:border-cyan-400/50 hover:shadow-cyan-500/15'
+                    }`}
+                  >
+                    {/* Top Ambient Light Accent */}
+                    <div className={`absolute top-0 left-0 right-0 h-36 bg-gradient-to-b ${ch.color} pointer-events-none opacity-40`} />
 
-                  <div>
-                    {/* Header: Tag + Subscribers */}
-                    <div className="flex items-center justify-between mb-5 relative z-10">
-                      <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-white/10 text-cyan-300 border border-white/10">
-                        {ch.tag}
-                      </span>
-                      <div className="flex items-center gap-1.5 text-xs text-red-400 font-semibold px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20">
-                        <YoutubeIcon className="w-3.5 h-3.5 text-red-500" />
-                        <span>YouTube</span>
-                      </div>
-                    </div>
-
-                    {/* Animated Channel Art Showcase Banner */}
-                    <div className="relative aspect-video rounded-2xl overflow-hidden mb-6 bg-slate-900 border border-white/10 group-hover:border-cyan-400/40 transition-colors">
-                      {/* Stylized Animated Studio Art representing each channel */}
-                      <div className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-900 to-slate-800 flex flex-col items-center justify-center p-4 text-center">
-                        <div 
-                          className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg mb-3 transition-transform duration-300 group-hover:scale-110"
-                          style={{ backgroundColor: `${ch.accentColor}25`, border: `1px solid ${ch.accentColor}60` }}
-                        >
-                          <Film size={32} style={{ color: ch.accentColor }} />
+                    <div>
+                      {/* Digital Stream Header: Tag + Tech Readout */}
+                      <div className="flex items-center justify-between mb-4 relative z-10">
+                        <div className="flex items-center gap-2">
+                          <span className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border ${
+                            isLight ? 'bg-slate-100 text-cyan-800 border-slate-200' : 'bg-white/10 text-cyan-300 border-white/10'
+                          }`}>
+                            {ch.tag}
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-400">
+                            SYS.0{idx + 1}
+                          </span>
                         </div>
-                        <span className="text-base font-bold text-white tracking-wide">{ch.name}</span>
-                        <span className="text-xs text-slate-400 font-mono mt-0.5">{ch.badge}</span>
+                        <div className="flex items-center gap-1.5 text-xs text-red-500 font-semibold px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20">
+                          <YoutubeIcon className="w-3.5 h-3.5 text-red-500" />
+                          <span>{ch.subscribers}</span>
+                        </div>
                       </div>
 
-                      {/* Play Hover Overlay */}
-                      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                        <span className="p-3 bg-red-600 rounded-full text-white shadow-lg transform group-hover:scale-110 transition-transform">
-                          <Play size={20} fill="currentColor" />
-                        </span>
+                      {/* Animated Channel Art Showcase Banner with Real YouTube Thumbnail */}
+                      <div 
+                        onClick={() => setActivePreview(ch.id)}
+                        className={`relative aspect-video rounded-2xl overflow-hidden mb-5 border transition-all cursor-pointer group/thumb ${
+                          isLight ? 'bg-slate-100 border-slate-200 group-hover:border-cyan-500/50' : 'bg-slate-900 border-white/10 group-hover:border-cyan-400/50'
+                        }`}
+                        title={`${ch.name} video önizlemesini aç`}
+                      >
+                        {/* Real YouTube Video Thumbnail */}
+                        <img 
+                          src={`https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`}
+                          alt={`${ch.name} Video Önizleme`}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                          loading="lazy"
+                        />
+
+                        {/* High-tech Gradient Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                        {/* Top Badges over Thumbnail */}
+                        <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10px] font-mono font-bold">
+                          <Film size={12} className="text-cyan-400" />
+                          <span>4K VIDEO</span>
+                        </div>
+
+                        {/* Bottom Info over Thumbnail */}
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white drop-shadow-md truncate">
+                            {ch.videoTitle}
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-red-600 text-white font-bold shrink-0">
+                            HD
+                          </span>
+                        </div>
+
+                        {/* Interactive Play Hover Overlay */}
+                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
+                          <span className="p-3.5 bg-red-600 rounded-full text-white shadow-xl transform scale-95 group-hover/thumb:scale-110 transition-transform flex items-center justify-center">
+                            <Play size={22} fill="currentColor" />
+                          </span>
+                        </div>
                       </div>
+
+                      {/* Title & Description */}
+                      <div className="relative z-10 mb-5">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <h3 className={`text-2xl font-bold transition-colors ${
+                            isLight ? 'text-slate-900 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
+                          }`}>
+                            {ch.name}
+                          </h3>
+                          <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>{ch.handle}</span>
+                        </div>
+                        <p className={`text-xs sm:text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                          {lang === 'en' ? ch.descEn : ch.descTr}
+                        </p>
+                      </div>
+
                     </div>
 
-                    {/* Title & Description */}
-                    <div className="relative z-10 mb-6">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">
-                          {ch.name}
-                        </h3>
-                        <span className="text-xs font-mono text-slate-400">{ch.handle}</span>
-                      </div>
-                      <p className="text-sm text-slate-300 leading-relaxed">
-                        {lang === 'en' ? ch.descEn : ch.descTr}
-                      </p>
+                    {/* Actions: Direct Link + Modal */}
+                    <div className={`flex items-center gap-3 pt-4 border-t relative z-10 ${
+                      isLight ? 'border-slate-200' : 'border-white/10'
+                    }`}>
+                      <a
+                        href={ch.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition-colors shadow-md shadow-red-600/20"
+                        title={`${ch.videoTitle} videosunu YouTube'da aç`}
+                      >
+                        <YoutubeIcon className="w-4 h-4" />
+                        <span>{t.contentSection.watchButton}</span>
+                        <ExternalLink size={13} />
+                      </a>
+
+                      <button
+                        onClick={() => setActivePreview(ch.id)}
+                        className={`inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl text-xs font-semibold border transition-colors ${
+                          isLight
+                            ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
+                            : 'bg-white/5 hover:bg-white/15 text-slate-200 border-white/10'
+                        }`}
+                        title={t.contentSection.previewButton}
+                      >
+                        <Play size={14} className="text-cyan-400" />
+                        <span>{t.contentSection.previewButton}</span>
+                      </button>
                     </div>
-                  </div>
-
-                  {/* Actions: Direct Link + Modal */}
-                  <div className="flex items-center gap-3 pt-4 border-t border-white/10 relative z-10">
-                    <a
-                      href={ch.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition-colors shadow-md shadow-red-600/20"
-                    >
-                      <YoutubeIcon className="w-4 h-4" />
-                      <span>{t.contentSection.watchButton}</span>
-                      <ExternalLink size={13} />
-                    </a>
-
-                    <button
-                      onClick={() => setActivePreview(ch.id)}
-                      className="inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 transition-colors"
-                      title={t.contentSection.previewButton}
-                    >
-                      <Play size={14} className="text-cyan-400" />
-                      <span className="hidden sm:inline">{t.contentSection.previewButton}</span>
-                    </button>
-                  </div>
-                </motion.div>
+                  </motion.div>
               ))}
             </div>
 
@@ -990,7 +1138,9 @@ export const App: React.FC = () => {
         {/* =========================================================
             ABOUT SECTION: PHILOSOPHY & PIYA IDENTITY
         ========================================================= */}
-        <section id="about" className="py-24 px-5 sm:px-8 relative bg-gradient-to-b from-transparent via-slate-900/40 to-transparent">
+        <section id="about" className={`py-24 px-5 sm:px-8 relative ${
+          isLight ? 'bg-gradient-to-b from-transparent via-slate-100/60 to-transparent' : 'bg-gradient-to-b from-transparent via-slate-900/40 to-transparent'
+        }`}>
           <div className="max-w-7xl mx-auto">
             
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -1003,17 +1153,27 @@ export const App: React.FC = () => {
                 transition={{ duration: 0.7 }}
                 className="lg:col-span-5 relative"
               >
-                <div className="relative rounded-3xl glass-panel p-8 border border-white/10 overflow-hidden shadow-2xl">
+                <div className={`relative rounded-3xl p-8 overflow-hidden shadow-2xl border transition-colors ${
+                  isLight
+                    ? 'bg-white border-slate-200/90 shadow-slate-200/70'
+                    : 'glass-panel border-white/10 shadow-black/50'
+                }`}>
                   {/* Subtle Background Glow */}
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
-                  <div className="absolute bottom-0 left-0 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
+                  <div className={`absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none ${
+                    isLight ? 'bg-cyan-500/10' : 'bg-cyan-500/15'
+                  }`} />
+                  <div className={`absolute bottom-0 left-0 w-48 h-48 rounded-full blur-3xl pointer-events-none ${
+                    isLight ? 'bg-amber-500/10' : 'bg-amber-500/15'
+                  }`} />
 
                   {/* Logo Display inside About */}
                   <div className="flex flex-col items-center text-center mb-8">
                     <motion.div
                       animate={{ y: [0, -8, 0] }}
                       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                      className="p-4 rounded-2xl bg-white shadow-xl shadow-white/10 border border-white/90 mb-4"
+                      className={`p-4 rounded-2xl shadow-xl border mb-4 transition-colors ${
+                        isLight ? 'bg-slate-50 border-slate-200 shadow-slate-200/60' : 'bg-white shadow-white/10 border-white/90'
+                      }`}
                     >
                       <img 
                         src={logoSrc} 
@@ -1021,31 +1181,37 @@ export const App: React.FC = () => {
                         className="w-32 h-auto object-contain"
                       />
                     </motion.div>
-                    <h4 className="text-xl font-bold text-white tracking-wide">PIYA STUDIO</h4>
-                    <span className="text-xs font-mono text-cyan-400 mt-1 uppercase tracking-widest">
+                    <h4 className={`text-xl font-bold tracking-wide transition-colors ${
+                      isLight ? 'text-slate-900' : 'text-white'
+                    }`}>PIYA STUDIO</h4>
+                    <span className="text-xs font-mono text-cyan-500 mt-1 uppercase tracking-widest font-semibold">
                       Animation • Production • Multilingual IP
                     </span>
                   </div>
 
                   {/* Key Strengths Checklist */}
                   <div className="space-y-4">
-                    <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
-                      <div className="p-2 rounded-lg bg-cyan-500/20 text-cyan-400 mt-0.5">
+                    <div className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/5'
+                    }`}>
+                      <div className="p-2 rounded-lg bg-cyan-500/20 text-cyan-500 mt-0.5">
                         <Palette size={18} />
                       </div>
                       <div>
-                        <h5 className="text-sm font-bold text-white">{t.about.feature1.title}</h5>
-                        <p className="text-xs text-slate-400 mt-0.5">{t.about.feature1.desc}</p>
+                        <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{t.about.feature1.title}</h5>
+                        <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{t.about.feature1.desc}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
-                      <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400 mt-0.5">
+                    <div className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/5'
+                    }`}>
+                      <div className="p-2 rounded-lg bg-amber-500/20 text-amber-500 mt-0.5">
                         <Cpu size={18} />
                       </div>
                       <div>
-                        <h5 className="text-sm font-bold text-white">{t.about.feature2.title}</h5>
-                        <p className="text-xs text-slate-400 mt-0.5">{t.about.feature2.desc}</p>
+                        <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{t.about.feature2.title}</h5>
+                        <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{t.about.feature2.desc}</p>
                       </div>
                     </div>
                   </div>
@@ -1061,32 +1227,54 @@ export const App: React.FC = () => {
                 transition={{ duration: 0.7 }}
                 className="lg:col-span-7 flex flex-col justify-center"
               >
-                <span className="text-xs font-mono font-semibold uppercase tracking-widest text-amber-400 px-3 py-1 rounded-full bg-amber-950/60 border border-amber-500/30 self-start mb-4">
+                <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full self-start mb-4 border ${
+                  isLight
+                    ? 'text-amber-800 bg-amber-100 border-amber-300'
+                    : 'text-amber-400 bg-amber-950/60 border-amber-500/30'
+                }`}>
                   {t.about.badge}
                 </span>
 
-                <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-8">
+                <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-8 ${
+                  isLight ? 'text-slate-950' : 'text-white'
+                }`}>
                   {t.about.title}
                 </h2>
 
                 {/* Section 1: Piya Meaning */}
-                <div className="mb-8 p-6 rounded-2xl bg-cyan-950/30 border border-cyan-500/20">
-                  <div className="flex items-center gap-2.5 text-cyan-300 font-bold text-lg mb-2">
+                <div className={`mb-8 p-6 rounded-2xl border transition-colors ${
+                  isLight
+                    ? 'bg-cyan-50/70 border-cyan-200'
+                    : 'bg-cyan-950/30 border-cyan-500/20'
+                }`}>
+                  <div className={`flex items-center gap-2.5 font-bold text-lg mb-2 ${
+                    isLight ? 'text-cyan-800' : 'text-cyan-300'
+                  }`}>
                     <Users size={20} />
                     <h3>{t.about.meaningTitle}</h3>
                   </div>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  <p className={`text-sm sm:text-base leading-relaxed ${
+                    isLight ? 'text-slate-700' : 'text-slate-300'
+                  }`}>
                     {t.about.meaningText}
                   </p>
                 </div>
 
                 {/* Section 2: Classical + AI Philosophy */}
-                <div className="p-6 rounded-2xl bg-amber-950/20 border border-amber-500/20">
-                  <div className="flex items-center gap-2.5 text-amber-300 font-bold text-lg mb-2">
+                <div className={`p-6 rounded-2xl border transition-colors ${
+                  isLight
+                    ? 'bg-amber-50/70 border-amber-200'
+                    : 'bg-amber-950/20 border-amber-500/20'
+                }`}>
+                  <div className={`flex items-center gap-2.5 font-bold text-lg mb-2 ${
+                    isLight ? 'text-amber-800' : 'text-amber-300'
+                  }`}>
                     <Sparkles size={20} />
                     <h3>{t.about.philosophyTitle}</h3>
                   </div>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  <p className={`text-sm sm:text-base leading-relaxed ${
+                    isLight ? 'text-slate-700' : 'text-slate-300'
+                  }`}>
                     {t.about.philosophyText}
                   </p>
                 </div>
@@ -1106,13 +1294,21 @@ export const App: React.FC = () => {
           <div className="max-w-7xl mx-auto">
             
             <div className="flex flex-col items-center text-center mb-16">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 mb-3">
+              <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full border mb-3 ${
+                isLight
+                  ? 'text-emerald-800 bg-emerald-100 border-emerald-300'
+                  : 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30'
+              }`}>
                 {t.pipeline.badge}
               </span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+              <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 ${
+                isLight ? 'text-slate-950' : 'text-white'
+              }`}>
                 {t.pipeline.title}
               </h2>
-              <p className="text-slate-400 max-w-2xl text-base sm:text-lg">
+              <p className={`max-w-2xl text-base sm:text-lg ${
+                isLight ? 'text-slate-600' : 'text-slate-400'
+              }`}>
                 {t.pipeline.subtitle}
               </p>
             </div>
@@ -1125,89 +1321,52 @@ export const App: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1, duration: 0.6 }}
-                  className="rounded-3xl glass-panel p-7 flex flex-col justify-between border border-white/10 hover:border-cyan-400/40 transition-all duration-300 group"
+                  className={`rounded-3xl p-7 flex flex-col justify-between border transition-all duration-300 group ${
+                    isLight
+                      ? 'bg-white border-slate-200/90 shadow-md shadow-slate-100 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/10'
+                      : 'glass-panel border-white/10 hover:border-cyan-400/40'
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-6">
-                      <span className="text-4xl font-extrabold font-mono text-slate-700 group-hover:text-cyan-400 transition-colors">
+                      <span className={`text-4xl font-extrabold font-mono transition-colors ${
+                        isLight
+                          ? 'text-slate-300 group-hover:text-cyan-600'
+                          : 'text-slate-700 group-hover:text-cyan-400'
+                      }`}>
                         {st.number}
                       </span>
-                      <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">
+                      <span className={`text-[11px] font-mono px-2.5 py-1 rounded-full border ${
+                        isLight
+                          ? 'bg-slate-100 border-slate-200 text-slate-700'
+                          : 'bg-white/5 border-white/10 text-slate-300'
+                      }`}>
                         {st.tag}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-white mb-3 group-hover:text-cyan-300 transition-colors">
+                    <h3 className={`text-lg font-bold mb-3 transition-colors ${
+                      isLight
+                        ? 'text-slate-900 group-hover:text-cyan-700'
+                        : 'text-white group-hover:text-cyan-300'
+                    }`}>
                       {st.title}
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className={`text-sm leading-relaxed ${
+                      isLight ? 'text-slate-600' : 'text-slate-400'
+                    }`}>
                       {st.desc}
                     </p>
                   </div>
 
-                  <div className="mt-8 pt-4 border-t border-white/5 flex items-center gap-2 text-xs font-mono text-slate-500 group-hover:text-slate-300">
-                    <CheckCircle2 size={14} className="text-emerald-400" />
+                  <div className={`mt-8 pt-4 border-t flex items-center gap-2 text-xs font-mono transition-colors ${
+                    isLight
+                      ? 'border-slate-100 text-slate-500 group-hover:text-slate-700'
+                      : 'border-white/5 text-slate-500 group-hover:text-slate-300'
+                  }`}>
+                    <CheckCircle2 size={14} className="text-emerald-500" />
                     <span>Piya Quality Standard</span>
                   </div>
-                </motion.div>
-              ))}
-            </div>
-
-          </div>
-        </section>
-
-
-        {/* =========================================================
-            SERVICES SECTION
-        ========================================================= */}
-        <section id="services" className="py-24 px-5 sm:px-8 relative bg-gradient-to-b from-transparent via-slate-900/30 to-transparent">
-          <div className="max-w-7xl mx-auto">
-            
-            <div className="flex flex-col items-center text-center mb-16">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-purple-400 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/30 mb-3">
-                {t.services.badge}
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-                {t.services.title}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {t.services.items.map((srv, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="rounded-3xl glass-panel p-7 border border-white/10 hover:border-purple-400/40 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 mb-6">
-                      {idx === 0 && <Film size={24} />}
-                      {idx === 1 && <Music size={24} />}
-                      {idx === 2 && <Volume2 size={24} />}
-                      {idx === 3 && <Cpu size={24} />}
-                    </div>
-
-                    <span className="text-[10px] font-mono tracking-wider uppercase text-purple-400 block mb-2 font-bold">
-                      {srv.tag}
-                    </span>
-                    <h3 className="text-xl font-bold text-white mb-3">
-                      {srv.title}
-                    </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
-                      {srv.desc}
-                    </p>
-                  </div>
-
-                  <a 
-                    href="#contact" 
-                    className="mt-6 pt-4 border-t border-white/5 flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-cyan-400 transition-colors"
-                  >
-                    <span>Bilgi Al</span>
-                    <ChevronRight size={14} />
-                  </a>
                 </motion.div>
               ))}
             </div>
@@ -1222,17 +1381,29 @@ export const App: React.FC = () => {
         <section id="contact" className="py-24 px-5 sm:px-8 relative">
           <div className="max-w-4xl mx-auto">
             
-            <div className="rounded-3xl glass-panel p-8 sm:p-12 border border-white/15 relative overflow-hidden shadow-2xl">
+            <div className={`rounded-3xl p-8 sm:p-12 border relative overflow-hidden shadow-2xl transition-colors ${
+              isLight
+                ? 'bg-white border-slate-200 shadow-slate-200/80'
+                : 'glass-panel border-white/15 shadow-black/60'
+            }`}>
               <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-cyan-500/20 to-purple-600/20 rounded-full blur-3xl pointer-events-none" />
 
               <div className="text-center mb-10">
-                <span className="text-xs font-mono font-semibold uppercase tracking-widest text-cyan-400 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 mb-3 inline-block">
+                <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full border mb-3 inline-block ${
+                  isLight
+                    ? 'text-cyan-800 bg-cyan-100 border-cyan-300'
+                    : 'text-cyan-400 bg-cyan-950/60 border-cyan-500/30'
+                }`}>
                   {t.contact.badge}
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+                <h2 className={`text-3xl sm:text-4xl font-extrabold tracking-tight mb-3 ${
+                  isLight ? 'text-slate-950' : 'text-white'
+                }`}>
                   {t.contact.title}
                 </h2>
-                <p className="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+                <p className={`text-sm sm:text-base max-w-xl mx-auto ${
+                  isLight ? 'text-slate-600' : 'text-slate-300'
+                }`}>
                   {t.contact.text}
                 </p>
               </div>
@@ -1241,14 +1412,18 @@ export const App: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <a 
                   href="mailto:contact@piyastudio.com" 
-                  className="flex items-center gap-3.5 p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.06] transition-all"
+                  className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
+                    isLight
+                      ? 'bg-slate-50 border-slate-200 hover:border-cyan-400 hover:bg-slate-100'
+                      : 'bg-white/[0.03] border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.06]'
+                  }`}
                 >
-                  <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-400">
+                  <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-500">
                     <Mail size={20} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-mono text-slate-400">E-Posta</span>
-                    <span className="text-sm font-semibold text-white">contact@piyastudio.com</span>
+                    <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>E-Posta</span>
+                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>contact@piyastudio.com</span>
                   </div>
                 </a>
 
@@ -1256,14 +1431,18 @@ export const App: React.FC = () => {
                   href="https://www.youtube.com/@SimoreKids" 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  className="flex items-center gap-3.5 p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-red-400/40 hover:bg-white/[0.06] transition-all"
+                  className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
+                    isLight
+                      ? 'bg-slate-50 border-slate-200 hover:border-red-400 hover:bg-slate-100'
+                      : 'bg-white/[0.03] border-white/10 hover:border-red-400/40 hover:bg-white/[0.06]'
+                  }`}
                 >
-                  <div className="p-2.5 rounded-xl bg-red-500/20 text-red-400">
+                  <div className="p-2.5 rounded-xl bg-red-500/20 text-red-500">
                     <YoutubeIcon className="w-5 h-5 text-red-500" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-mono text-slate-400">YouTube Network</span>
-                    <span className="text-sm font-semibold text-white">@SimoreKids & Piya IP</span>
+                    <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>YouTube Network</span>
+                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>@SimoreKids & Piya IP</span>
                   </div>
                 </a>
               </div>
@@ -1272,43 +1451,55 @@ export const App: React.FC = () => {
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5">{t.contact.formName}</label>
+                    <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formName}</label>
                     <input 
                       type="text" 
                       required
                       value={formState.name}
                       onChange={(e) => setFormState(prev => ({ ...prev, name: e.target.value }))}
                       placeholder="Kasım Ürün"
-                      className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-white/10 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 text-sm transition-colors"
+                      className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
+                        isLight
+                          ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
+                          : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
+                      }`}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5">{t.contact.formEmail}</label>
+                    <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formEmail}</label>
                     <input 
                       type="email" 
                       required
                       value={formState.email}
                       onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
                       placeholder="ad@ornek.com"
-                      className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-white/10 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 text-sm transition-colors"
+                      className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
+                        isLight
+                          ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
+                          : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
+                      }`}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-slate-400 mb-1.5">{t.contact.formMessage}</label>
+                  <label className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{t.contact.formMessage}</label>
                   <textarea 
                     rows={4}
                     required
                     value={formState.message}
                     onChange={(e) => setFormState(prev => ({ ...prev, message: e.target.value }))}
                     placeholder="Animasyon projeniz, çizgi dizi fikriniz veya iş birliği talebiniz..."
-                    className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-white/10 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 text-sm transition-colors resize-none"
+                    className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors resize-none focus:outline-none focus:border-cyan-400 ${
+                      isLight
+                        ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
+                        : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
+                    }`}
                   />
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                  <span className="text-xs text-slate-500 font-mono">
+                  <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     Kürtçe, Zazaca, Türkçe, İngilizce ve Almanca yanıt verebiliriz.
                   </span>
 
@@ -1357,11 +1548,15 @@ export const App: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#0b101c] border border-white/20 rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl overflow-hidden"
+              className={`border rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl overflow-hidden transition-colors ${
+                isLight ? 'bg-white border-slate-200 text-slate-900 shadow-2xl' : 'bg-[#0b101c] border-white/20 text-white shadow-2xl'
+              }`}
             >
               <button 
                 onClick={() => setActivePreview(null)}
-                className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className={`absolute top-5 right-5 p-2 rounded-full transition-colors ${
+                  isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-white/10 hover:bg-white/20 text-white'
+                }`}
               >
                 <X size={20} />
               </button>
@@ -1369,66 +1564,76 @@ export const App: React.FC = () => {
               {(() => {
                 const selected = channels.find(c => c.id === activePreview);
                 if (!selected) return null;
+
                 return (
                   <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2.5 rounded-xl bg-red-600/20 text-red-500">
-                        <YoutubeIcon className="w-6 h-6 text-red-500" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold text-white">{selected.name}</h3>
-                        <span className="text-xs font-mono text-cyan-400">{selected.handle} • {selected.badge}</span>
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-4 pr-8">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2.5 rounded-xl bg-red-600/20 text-red-500">
+                          <YoutubeIcon className="w-6 h-6 text-red-500" />
+                        </div>
+                        <div>
+                          <h3 className={`text-xl sm:text-2xl font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                            {selected.videoTitle}
+                          </h3>
+                          <span className="text-xs font-mono text-cyan-500 font-semibold">
+                            {selected.name} ({selected.handle})
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="relative aspect-video rounded-2xl overflow-hidden mb-6 bg-black border border-white/10 flex items-center justify-center">
-                      {/* Interactive Visual Preview / Channel Gateway */}
-                      <div className="text-center p-6 flex flex-col items-center">
-                        <motion.div 
-                          animate={{ scale: [1, 1.08, 1] }}
-                          transition={{ duration: 2.5, repeat: Infinity }}
-                          className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center text-white mb-4 shadow-xl shadow-red-600/30"
+                    {/* Real Embedded YouTube Video Player for the User-Provided Exact Video */}
+                    <div className="relative aspect-video rounded-2xl overflow-hidden mb-5 bg-black border border-white/10 shadow-2xl">
+                      <iframe
+                        src={`https://www.youtube.com/embed/${selected.videoId}?autoplay=1&rel=0`}
+                        title={selected.videoTitle}
+                        className="w-full h-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t ${
+                      isLight ? 'border-slate-200' : 'border-white/10'
+                    }`}>
+                      <a
+                        href={selected.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`text-xs font-mono hover:underline ${
+                          isLight ? 'text-slate-600 hover:text-cyan-600' : 'text-slate-400 hover:text-cyan-400'
+                        }`}
+                      >
+                        {selected.handle} • YouTube Kanalı
+                      </a>
+
+                      <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <button
+                          onClick={() => setActivePreview(null)}
+                          className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                            isLight ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-white/10 text-white hover:bg-white/20'
+                          }`}
                         >
-                          <Play size={28} fill="currentColor" />
-                        </motion.div>
-                        <h4 className="text-lg font-bold text-white mb-1">{selected.name} Resmi YouTube Kanalı</h4>
-                        <p className="text-xs text-slate-400 max-w-sm mb-4">
-                          En yeni animasyon bölümlerini, çizgi dizileri ve çocuk şarkılarını hemen YouTube üzerinden izleyebilirsiniz.
-                        </p>
+                          Kapat
+                        </button>
+
                         <a
-                          href={selected.url}
+                          href={selected.videoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg transition-colors"
+                          className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors flex items-center justify-center gap-2 shadow-md shadow-red-600/30"
                         >
                           <YoutubeIcon className="w-4 h-4" />
-                          <span>YouTube'da Aç ve Abone Ol</span>
+                          <span>YouTube'da İzle</span>
                           <ExternalLink size={14} />
                         </a>
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                      {lang === 'en' ? selected.descEn : selected.descTr}
-                    </p>
-
-                    <div className="flex justify-end gap-3">
-                      <button
-                        onClick={() => setActivePreview(null)}
-                        className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/20 transition-colors"
-                      >
-                        Kapat
-                      </button>
-                      <a
-                        href={selected.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-400 text-black hover:bg-cyan-300 transition-colors flex items-center gap-1.5"
-                      >
-                        <span>Kanala Git</span>
-                        <ExternalLink size={14} />
-                      </a>
-                    </div>
                   </div>
                 );
               })()}
@@ -1440,7 +1645,11 @@ export const App: React.FC = () => {
       {/* =========================================================
           FOOTER SECTION WITH LOGO & SOCIAL
       ========================================================= */}
-      <footer className="py-16 border-t border-white/10 bg-[#060910] text-slate-400 text-sm relative z-10">
+      <footer className={`py-16 border-t text-sm relative z-10 transition-colors ${
+        isLight
+          ? 'bg-slate-100 border-slate-200 text-slate-600'
+          : 'bg-[#060910] border-white/10 text-slate-400'
+      }`}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
             
@@ -1448,7 +1657,9 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-4">
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.05 }}
-                className="p-1.5 rounded-2xl bg-white shadow-md shadow-white/15 border border-white/80"
+                className={`p-1.5 rounded-2xl shadow-md border ${
+                  isLight ? 'bg-white border-slate-200 shadow-slate-200/50' : 'bg-white shadow-white/15 border-white/80'
+                }`}
               >
                 <img 
                   src={featherSrc} 
@@ -1457,25 +1668,31 @@ export const App: React.FC = () => {
                 />
               </motion.div>
               <div className="flex flex-col">
-                <span className="text-xl font-bold text-white tracking-tight">PIYA STUDIO</span>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className={`text-xl font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>PIYA STUDIO</span>
+                <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                   {t.footer.tagline}
                 </span>
               </div>
             </div>
 
             {/* Middle: Language Quick Switcher with Oak Acorn for Zazaki */}
-            <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10">
+            <div className={`flex items-center gap-2 p-1 rounded-full border transition-colors ${
+              isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-white/5 border-white/10'
+            }`}>
               {languages.map(l => (
                 <button
                   key={l.code}
                   onClick={() => setLang(l.code)}
                   className={`px-3 py-1 text-xs rounded-full transition-colors flex items-center gap-1.5 ${
-                    lang === l.code ? 'bg-cyan-500 text-black font-bold' : 'text-slate-400 hover:text-white'
+                    lang === l.code 
+                      ? 'bg-cyan-500 text-black font-bold' 
+                      : isLight 
+                        ? 'text-slate-600 hover:text-slate-900' 
+                        : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   {l.isAcorn ? (
-                    <span className="inline-flex items-center text-amber-400">
+                    <span className="inline-flex items-center text-amber-500">
                       <AcornIcon className="w-3.5 h-3.5" />
                     </span>
                   ) : (
@@ -1492,7 +1709,9 @@ export const App: React.FC = () => {
                 href="https://www.youtube.com/@SimoreKids"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/5 hover:bg-red-600 hover:text-white text-slate-300 transition-colors border border-white/10"
+                className={`p-3 rounded-full hover:bg-red-600 hover:text-white transition-colors border ${
+                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
+                }`}
                 title="Simore Kids YouTube"
               >
                 <YoutubeIcon className="w-5 h-5" />
@@ -1501,7 +1720,9 @@ export const App: React.FC = () => {
                 href="https://www.youtube.com/@Pinpinokids"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/5 hover:bg-amber-500 hover:text-black text-slate-300 transition-colors border border-white/10"
+                className={`p-3 rounded-full hover:bg-amber-500 hover:text-black transition-colors border ${
+                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
+                }`}
                 title="Pinpino Kids YouTube"
               >
                 <YoutubeIcon className="w-5 h-5" />
@@ -1510,14 +1731,18 @@ export const App: React.FC = () => {
                 href="https://www.youtube.com/@SapsirikTV"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/5 hover:bg-purple-600 hover:text-white text-slate-300 transition-colors border border-white/10"
+                className={`p-3 rounded-full hover:bg-purple-600 hover:text-white transition-colors border ${
+                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
+                }`}
                 title="Şapşirik TV YouTube"
               >
                 <YoutubeIcon className="w-5 h-5" />
               </a>
               <a
                 href="mailto:contact@piyastudio.com"
-                className="p-3 rounded-full bg-white/5 hover:bg-cyan-500 hover:text-black text-slate-300 transition-colors border border-white/10"
+                className={`p-3 rounded-full hover:bg-cyan-500 hover:text-black transition-colors border ${
+                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
+                }`}
                 title="Email Piya Studio"
               >
                 <Mail size={18} />
@@ -1526,7 +1751,9 @@ export const App: React.FC = () => {
 
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-white/5 text-xs text-slate-500">
+          <div className={`flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t text-xs ${
+            isLight ? 'border-slate-200 text-slate-500' : 'border-white/5 text-slate-500'
+          }`}>
             <p>{t.footer.copyright}</p>
             <p className="font-mono">Piya (Bi hev re / Pîya / Together / Zusammen)</p>
           </div>

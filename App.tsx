@@ -31,7 +31,7 @@ import featherImg from './src/assets/PiyaFeather.png';
 import featherCleanImg from './src/assets/PiyaFeatherClean.png';
 import textWhiteImg from './src/assets/PiyaTextWhite.png';
 import textImg from './src/assets/PiyaText.png';
-import logoAlpha from './src/assets/PiyaLogoAlpha.png';
+import origLogoImg from './src/assets/PiyaLogo.png';
 import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
 import { FeatherCursor } from './src/components/FeatherCursor';
 
@@ -308,10 +308,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'Aktif YouTube Kanalı' },
+      { number: '3+', label: 'YouTube Kanalı' },
       { number: '6', label: 'Desteklenen Dil' },
-      { number: '100%', label: 'Özgün Animasyon & Müzik' },
-      { number: 'AI + Sanat', label: 'Hibrit Üretim Modeli' }
+      { number: '100%', label: 'Özgün Animasyon' },
+      { number: 'AI + Sanat', label: 'Hibrit Üretim' }
     ],
     contact: {
       badge: 'Birlikte Üretelim',
@@ -377,10 +377,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'Kanalên YouTube yên Çalak' },
-      { number: '6', label: 'Zimanên Piştgirîkirî' },
-      { number: '100%', label: 'Xwemalî & Orîjînal' },
-      { number: 'AI + Huner', label: 'Modela Nûjen' }
+      { number: '3+', label: 'Kanalên YouTube' },
+      { number: '6', label: 'Zimanên Çalak' },
+      { number: '100%', label: 'Anîmasyona Resen' },
+      { number: 'AI + Huner', label: 'Modela Hîbrît' }
     ],
     contact: {
       badge: 'Bi Hev Re Biafirînin',
@@ -446,10 +446,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'Kanalê YouTube yê Aktîf' },
-      { number: '6', label: 'Ziwanê Piştgirîkî' },
-      { number: '100%', label: 'Orîjînal & Xwemalî' },
-      { number: 'AI + Huner', label: 'Modelê Pîya' }
+      { number: '3+', label: 'Kanalê YouTube' },
+      { number: '6', label: 'Ziwanê Aktîfî' },
+      { number: '100%', label: 'Anîmasyono Orîjînal' },
+      { number: 'AI + Huner', label: 'Modelê Hîbrît' }
     ],
     contact: {
       badge: 'Ma Pîya Biviraşê',
@@ -515,10 +515,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'Active YouTube Channels' },
-      { number: '6', label: 'Languages Supported' },
-      { number: '100%', label: 'Original Art & Sound' },
-      { number: 'AI + Craft', label: 'Hybrid Studio Pipeline' }
+      { number: '3+', label: 'YouTube Channels' },
+      { number: '6', label: 'Languages' },
+      { number: '100%', label: 'Original Animation' },
+      { number: 'AI + Art', label: 'Hybrid Pipeline' }
     ],
     contact: {
       badge: 'Let’s Collaborate',
@@ -567,7 +567,7 @@ const translations: Record<Language, Content> = {
       title: 'Von der Idee auf den Bildschirm',
       subtitle: 'Unser 4-Stufen-Modell, das traditionelle Meisterschaft und KI-Power vereint.',
       steps: [
-        { number: '01', title: 'Klassische Skizzen & Charakterdesign', desc: 'Ausdrucksstarke Figuren nach traditionellen Animationsprinzipien.', tag: 'Handwerk' },
+        { number: '01', title: 'Klassische Skizzen & Charakterdesign', desc: 'Ausdrucksstarke Figuren nach traditionellen Animationsprinien.', tag: 'Handwerk' },
         { number: '02', title: 'KI-gestützte Concept Art & Storyboards', desc: 'Rasante Entwicklung von Farbstimmungen und visuellen Sequenzen.', tag: 'KI-Tempo' },
         { number: '03', title: '2D & 3D Digitale Animation', desc: 'Dynamische Bewegungen und ausdrucksstarkes Rigging für lebendige Welten.', tag: 'Digitalkunst' },
         { number: '04', title: 'Mehrsprachige Synchronisation & Musik', desc: 'Professionelle Sprecher, Kinderlieder und detailreiches Sounddesign.', tag: 'Ton & Sprache' }
@@ -584,10 +584,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'Aktive YouTube-Kanäle' },
-      { number: '6', label: 'Unterstützte Sprachen' },
-      { number: '100%', label: 'Originale Kunst & Musik' },
-      { number: 'KI + Handwerk', label: 'Hybrides Modell' }
+      { number: '3+', label: 'YouTube-Kanäle' },
+      { number: '6', label: 'Sprachen' },
+      { number: '100%', label: 'Original-Animation' },
+      { number: 'KI + Kunst', label: 'Hybrides Modell' }
     ],
     contact: {
       badge: 'Zusammenarbeiten',
@@ -653,10 +653,10 @@ const translations: Record<Language, Content> = {
       ]
     },
     stats: [
-      { number: '3+', label: 'کەناڵی چالاکی یوتیوب' },
-      { number: '6', label: 'زمانی پاڵپشتیکراو' },
-      { number: '100%', label: 'ئەنیمەیشن و موزیکی ڕەسەن' },
-      { number: 'AI + هونەر', label: 'مۆدێلی بەرهەمهێنانی تێکەڵ' }
+      { number: '3+', label: 'کەناڵی یوتیوب' },
+      { number: '6', label: 'زمانی چالاک' },
+      { number: '100%', label: 'ئەنیمەیشنی ڕەسەن' },
+      { number: 'AI + هونەر', label: 'مۆدێلی تێکەڵ' }
     ],
     contact: {
       badge: 'پێکەوە بەرهەم بهێنین',
@@ -684,8 +684,19 @@ const languages: { code: Language; displayCode: string; label: string; isAcorn?:
   { code: 'de', displayCode: 'DE', label: 'Deutsch', flag: '🇩🇪' }
 ];
 
-// YouTube Channels Details with User-Specified Exact Video Links
-const channels = [
+// YouTube Channels Details with Language-Specific Identity (Simore: Zazakî, Pinpinok: Kurmancî, Şapşirik: Türkçe)
+const channels: Array<{
+  id: string;
+  name: string;
+  handle: string;
+  url: string;
+  videoId: string;
+  videoTitle: string;
+  videoUrl: string;
+  tags: string[];
+  subscribers: string;
+  desc: Record<Language, string>;
+}> = [
   {
     id: 'simorekids',
     name: 'Simore Kids',
@@ -694,13 +705,16 @@ const channels = [
     videoId: 'bh7iG6yXOVU',
     videoTitle: 'Zonê Ma',
     videoUrl: 'https://www.youtube.com/watch?v=bh7iG6yXOVU',
-    badge: 'Çok Dilli Çizgi Dizi & Şarkı',
-    descTr: 'Kürtçe, Zazaca ve çok dilli eğitici çizgi seriler, neşeli çocuk şarkıları ve rengarenk animasyon maceraları.',
-    descEn: 'Multilingual educational cartoon series, joyful nursery rhymes, and colorful adventures for kids.',
-    tag: 'Eğitici & Kültürel',
-    color: 'from-cyan-500/20 via-sky-500/10 to-transparent',
-    accentColor: '#06b6d4',
-    subscribers: '100K+'
+    tags: ['Zazakî', 'Eğitici & Şarkı'],
+    subscribers: '100K+',
+    desc: {
+      tr: 'Zazakî (Zazaca) çocuk şarkıları, eğitici çizgi diziler ve kültürel animasyon maceraları.',
+      zaz: 'Bi Zazakî deyîrê domanan, rêzefîlmê perwerdeyî û macerayê anîmasyonî yê rengînî.',
+      ku: 'Bi Zazakî stranên zarokan, rêzefîlmên perwerdeyî û serpêhatiyên anîmasyonê.',
+      ckb: 'گۆرانی منداڵان بە زازاکی، زنجیرە کارتۆنی پەروەردەیی و سەرکێشی ئەنیمەیشن.',
+      en: 'Zazaki animated series, educational children’s songs, and colorful cultural adventures.',
+      de: 'Kinderlieder auf Zazaki, lehrreiche Zeichentrickserien und farbenfrohe Animationsabenteuer.'
+    }
   },
   {
     id: 'pinpinokids',
@@ -710,13 +724,16 @@ const channels = [
     videoId: 'B_yv0aYLSUY',
     videoTitle: 'Kurdî Hilbijêre',
     videoUrl: 'https://www.youtube.com/watch?v=B_yv0aYLSUY',
-    badge: 'Müzikli Masallar & Eğlence',
-    descTr: 'Çocukların hayal dünyasını zenginleştiren ritmik melodiler, danslı klipler ve eğlenceli karakterler.',
-    descEn: 'Lively rhythm songs, dance clips, and imaginative characters that enrich children’s creativity.',
-    tag: 'Müzik & Macera',
-    color: 'from-amber-500/20 via-orange-500/10 to-transparent',
-    accentColor: '#f59e0b',
-    subscribers: '80K+'
+    tags: ['Kurmancî', 'Müzik & Masal'],
+    subscribers: '80K+',
+    desc: {
+      tr: 'Kurmancî çocuk şarkıları, müzikli masallar ve çocukların hayal dünyasını zenginleştiren eğlenceli animasyonlar.',
+      zaz: 'Bi Kurmancî deyîrê domanan, sanikê muzîkînî û anîmasyonê keyfînî.',
+      ku: 'Bi Kurmancî stranên zarokan, çîrokên bi muzîk û anîmasyonên rengîn ku xeyala zarokan dewlemend dikin.',
+      ckb: 'گۆرانی منداڵان بە کورمانجی، چیرۆکی میوزیکی و ئەنیمەیشنی ڕەنگاوڕەنگ بۆ منداڵان.',
+      en: 'Kurmanji nursery rhymes, musical tales, and imaginative animated characters for children.',
+      de: 'Kinderlieder auf Kurmandschi, musikalische Märchen und fantasievolle Animationen für Kinder.'
+    }
   },
   {
     id: 'sapsiriktv',
@@ -726,13 +743,16 @@ const channels = [
     videoId: 'Bo9H6JotSlk',
     videoTitle: 'Kar Yağıyor Çocuk Şarkısı | Lapa Lapa Yağan Kar Beni Mutlu Ediyor',
     videoUrl: 'https://www.youtube.com/watch?v=Bo9H6JotSlk',
-    badge: 'Komedi & Macera Animasyonu',
-    descTr: 'Kahkaha dolu komik hikayeler, sevimli afacan karakterler ve ailece izlenebilecek çizgi animasyonlar.',
-    descEn: 'Laugh-out-loud cartoon comedy, mischievous cute characters, and wholesome family animation.',
-    tag: 'Komedi & Aile',
-    color: 'from-purple-500/20 via-indigo-500/10 to-transparent',
-    accentColor: '#8b5cf6',
-    subscribers: '120K+'
+    tags: ['Türkçe', 'Şarkı & Komedi'],
+    subscribers: '120K+',
+    desc: {
+      tr: 'Türkçe eğlenceli çocuk şarkıları, neşeli karakterler ve ailece izlenebilecek komik çizgi animasyonlar.',
+      zaz: 'Bi Tirkî deyîrê domanan yê keyfînî, karakterê şîrînî û anîmasyonê komedî.',
+      ku: 'Bi Tirkî stranên zarokan ên kêfxweş, karakterên şêrîn û anîmasyonên malbatî.',
+      ckb: 'گۆرانی منداڵان بە تورکی، کارەکتەری خۆشەویست و ئەنیمەیشنی خێزانی.',
+      en: 'Turkish children’s songs, cheerful characters, and family-friendly comedy animations.',
+      de: 'Türkische Kinderlieder, fröhliche Charaktere und familienfreundliche Comedy-Animationen.'
+    }
   }
 ];
 
@@ -773,12 +793,14 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       const saved = localStorage.getItem('piya_theme');
-      return saved === 'light' || saved === 'dark' ? saved : 'dark';
+      if (saved === 'light' || saved === 'dark') return saved;
+      return 'dark';
     } catch {
       return 'dark';
     }
   });
   const [scrolled, setScrolled] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
   const [formSent, setFormSent] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
@@ -801,6 +823,7 @@ export const App: React.FC = () => {
     try {
       localStorage.setItem('lang', lang);
       document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ckb' ? 'rtl' : 'ltr';
       if (!window.location.pathname.startsWith('/' + lang)) {
         window.history.replaceState(null, '', '/' + lang + '/');
       }
@@ -808,15 +831,27 @@ export const App: React.FC = () => {
   }, [lang]);
 
   const t = translations[lang];
+  const currentLang = languages.find((l) => l.code === lang) ?? languages[0];
+  const origLogoSrc = origLogoImg || '/PiyaLogo.png';
   const featherSrc = featherImg || '/PiyaFeather.png';
   const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.png';
   const textSrc = isLight ? (textImg || '/PiyaText.png') : (textWhiteImg || textImg || '/PiyaTextWhite.png');
-  const logoSrc = logoAlpha || '/PiyaLogoAlpha.png';
+
+  // Apply theme tokens (see index.css) to the root element
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const closeDropdown = () => setLangOpen(false);
+    document.addEventListener('click', closeDropdown);
+    return () => document.removeEventListener('click', closeDropdown);
   }, []);
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -839,8 +874,11 @@ export const App: React.FC = () => {
         },
         body: JSON.stringify({
           access_key: '2cd40ac5-6930-4b75-91ac-c4f4241e0824',
+          subject: `Piya Studio - Yeni Proje / İletişim Mesajı (${name})`,
+          from_name: name,
           name,
           email,
+          replyto: email,
           message
         })
       });
@@ -863,822 +901,409 @@ export const App: React.FC = () => {
     }
   };
 
+  const renderLangIcon = (l: typeof languages[number]) =>
+    l.isAcorn ? <AcornIcon className="w-4 h-4" /> : l.isPomegranate ? <PomegranateIcon className="w-4 h-4" /> : <span aria-hidden="true">{l.flag}</span>;
+
+  const serviceIcons = [Film, Music, Globe, Sparkles];
+  const stepColors = ['var(--gold)', 'var(--leaf)', 'var(--teal)', 'var(--indigo)'];
+
   return (
-    <div className={`min-h-screen transition-colors duration-300 relative overflow-x-hidden ${
-      isLight ? 'bg-[#f8fafc] text-slate-900 selection:bg-cyan-500/20 selection:text-cyan-900' : 'bg-[#080c14] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200'
-    }`}>
+    <div className="piya">
       {/* Interactive Feather Cursor with Glowing Digital Particle Trail */}
       <FeatherCursor />
-      
-      {/* =========================================================
-          CLEAN, MINIMAL AMBIENT BACKGROUND (Zero GPU Blur Overhead)
-      ========================================================= */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
-        style={{
-          background: isLight
-            ? 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.08), transparent 70%)'
-            : 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.12), transparent 70%), radial-gradient(circle at 15% 45%, rgba(139, 92, 246, 0.06), transparent 55%)'
-        }}
-      >
-        {/* Subtle Minimal Dot Grid */}
-        <div 
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px)`,
-            backgroundSize: '36px 36px'
-          }}
-        />
-      </div>
 
       {/* =========================================================
           TOP NAVIGATION BAR
       ========================================================= */}
-      <header 
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          scrolled 
-            ? isLight
-              ? 'bg-white/90 backdrop-blur-xl py-3 border-b border-slate-200/80 shadow-md shadow-slate-900/5'
-              : 'bg-[#090d16]/90 backdrop-blur-xl py-3 border-b border-white/10 shadow-2xl shadow-black/60' 
-            : 'bg-transparent py-5'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex justify-between items-center gap-2">
-          
-          {/* Animated Logo + Brand Title (Prominent Logo & Compact Text on Mobile) */}
-          <a href="#" className="flex items-center gap-2.5 sm:gap-3.5 group shrink-0">
-            <motion.div 
-              whileHover={{ scale: 1.06, rotate: 2 }}
-              whileTap={{ scale: 0.96 }}
-              className="relative w-11 h-11 sm:w-12 sm:h-12 p-1.5 rounded-2xl bg-white shadow-[0_2px_18px_rgba(6,182,212,0.3)] border-2 border-cyan-400/40 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(6,182,212,0.5)]"
-            >
-              <img 
-                src={featherCleanSrc} 
-                alt="Piya Studio Logo" 
-                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" 
-              />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#080c14] animate-pulse" />
-            </motion.div>
-            
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1">
-                <span className={`text-sm sm:text-xl lg:text-2xl font-extrabold tracking-tight font-sans transition-colors ${
-                  isLight ? 'text-slate-950 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
-                }`}>
-                  PIYA
-                </span>
-                <span className="text-sm sm:text-xl lg:text-2xl font-extrabold tracking-tight font-sans text-gradient-gold">
-                  STUDIO
-                </span>
-              </div>
-              <span className={`text-[8px] sm:text-[10px] font-mono tracking-wider sm:tracking-widest uppercase -mt-0.5 ${
-                isLight ? 'text-slate-500' : 'text-slate-400'
-              }`}>
-                Animation & IP Craft
-              </span>
-            </div>
+      <header className={`site-head ${scrolled ? 'scrolled' : ''}`}>
+        <div className="wrap head-row justify-between">
+          <a href="#" className="brand" aria-label="Piya Studio">
+            <img src={featherSrc} alt="" width={40} height={42} />
+            <span>
+              <span className="brand-name">piya <span>studio</span></span>
+            </span>
           </a>
 
-          {/* Minimal Desktop & Tablet Navigation: Multilingual Selector + Theme Toggle */}
-          <div className="hidden sm:flex items-center gap-2 lg:gap-3.5">
-            {/* Multilingual Selector Pills with Oak Acorn for Zazaki (ZA) & Pomegranate for Sorani (SO) */}
-            <div className={`flex items-center rounded-full p-1 shadow-inner backdrop-blur-md transition-colors ${
-              isLight ? 'bg-slate-100 border border-slate-200' : 'bg-white/5 border border-white/10'
-            }`}>
-              <div className="px-1.5 lg:px-2 text-slate-400 hidden md:flex items-center gap-1">
-                <Globe size={13} className="text-cyan-400" />
-              </div>
-              {languages.map((l) => (
-                <button
-                  key={l.code}
-                  onClick={() => setLang(l.code)}
-                  className={`px-2 lg:px-2.5 py-1 text-[11px] lg:text-xs font-semibold rounded-full transition-all duration-200 flex items-center gap-1 ${
-                    lang === l.code
-                      ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-black font-bold shadow-md shadow-cyan-500/25'
-                      : isLight
-                        ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200/60'
-                        : 'text-slate-300 hover:text-white hover:bg-white/10'
-                  }`}
-                  title={`${l.label} (${l.displayCode})`}
-                >
-                  {l.isAcorn ? (
-                    <span className="inline-flex items-center scale-110 drop-shadow-[0_0_4px_rgba(217,119,6,0.6)]">
-                      <AcornIcon className="w-3.5 h-3.5" />
-                    </span>
-                  ) : l.isPomegranate ? (
-                    <span className="inline-flex items-center scale-110 drop-shadow-[0_0_4px_rgba(220,38,38,0.65)]">
-                      <PomegranateIcon className="w-3.5 h-3.5" />
-                    </span>
-                  ) : (
-                    <span>{l.flag}</span>
-                  )}
-                  <span>{l.displayCode}</span>
-                </button>
-              ))}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            {/* Desktop Inline Language Switcher Pill */}
+            <div
+              className={`hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border backdrop-blur-md transition-colors ${
+                isLight
+                  ? 'bg-white/90 border-slate-200/90 shadow-sm'
+                  : 'bg-[#111827]/85 border-white/10 shadow-lg'
+              }`}
+              role="group"
+              aria-label="Language"
+            >
+              <Globe
+                className={`w-4 h-4 shrink-0 mr-1 ${
+                  isLight ? 'text-cyan-600' : 'text-cyan-400'
+                }`}
+              />
+              {languages.map((l) => {
+                const active = lang === l.code;
+                return (
+                  <button
+                    key={l.code}
+                    type="button"
+                    onClick={() => setLang(l.code)}
+                    title={l.label}
+                    aria-current={active}
+                    className={`px-3 py-1 rounded-full text-xs flex items-center gap-1.5 shrink-0 transition-all ${
+                      active
+                        ? 'bg-cyan-400 text-slate-950 font-bold shadow-[0_0_16px_rgba(6,182,212,0.55)]'
+                        : isLight
+                        ? 'text-slate-700 font-medium hover:text-slate-950 hover:bg-slate-100'
+                        : 'text-slate-200 font-medium hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {renderLangIcon(l)}
+                    <span>{l.displayCode}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Theme Switcher Toggle (Deep Night <-> Minimal Light) */}
-            <button
-              onClick={toggleTheme}
-              className={`p-2 rounded-full border transition-all duration-200 flex items-center justify-center ${
-                isLight
-                  ? 'bg-white hover:bg-slate-100 text-amber-500 border-slate-200 shadow-sm hover:scale-105'
-                  : 'bg-white/5 hover:bg-white/10 text-cyan-300 border-white/10 shadow-inner hover:scale-105'
-              }`}
-              title={isLight ? 'Deep Night Teması' : 'Minimal Light Teması'}
-              aria-label="Toggle Color Theme"
+            {/* Mobile Single-Button Language Selector with Vertical Dropdown */}
+            <div
+              className="relative md:hidden"
+              onClick={(e) => e.stopPropagation()}
             >
-              {isLight ? <Moon size={16} /> : <Sun size={16} />}
-            </button>
-          </div>
-
-          {/* Minimal Mobile Bar: Theme Toggle + Language Selector */}
-          <div className="flex sm:hidden items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className={`p-1.5 rounded-full border transition-colors ${
-                isLight
-                  ? 'bg-white text-amber-500 border-slate-200 shadow-sm'
-                  : 'bg-white/5 text-cyan-300 border-white/10'
-              }`}
-              title={isLight ? 'Deep Night Teması' : 'Minimal Light Teması'}
-              aria-label="Toggle Color Theme"
-            >
-              {isLight ? <Moon size={14} /> : <Sun size={14} />}
-            </button>
-
-            <div className="relative flex items-center">
-              {lang === 'ckb' && (
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex items-center">
-                  <PomegranateIcon className="w-3.5 h-3.5" />
-                </span>
-              )}
-              {lang === 'zaz' && (
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex items-center">
-                  <AcornIcon className="w-3.5 h-3.5" />
-                </span>
-              )}
-              <select
-                value={lang}
-                onChange={(e) => setLang(e.target.value as Language)}
-                className={`border text-xs font-semibold rounded-full py-1.5 appearance-none pr-6 outline-none cursor-pointer ${
-                  lang === 'ckb' || lang === 'zaz' ? 'pl-7' : 'px-2.5'
-                } ${
+              <button
+                type="button"
+                onClick={() => setLangOpen((v) => !v)}
+                aria-expanded={langOpen}
+                aria-label="Dil Seçimi"
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition-all ${
                   isLight
-                    ? 'bg-white border-slate-200 text-slate-800 shadow-sm'
-                    : 'bg-white/10 border-white/15 text-white'
+                    ? 'bg-white/90 border-slate-200/90 text-slate-800 shadow-sm'
+                    : 'bg-[#111827]/85 border-white/10 text-white shadow-lg'
                 }`}
               >
-                {languages.map(l => (
-                  <option key={l.code} value={l.code} className={isLight ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}>
-                    {l.isPomegranate || l.isAcorn ? `${l.label} (${l.displayCode})` : `${l.flag} ${l.label} (${l.displayCode})`}
-                  </option>
-                ))}
-              </select>
-              <Globe size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none" />
+                <Globe
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isLight ? 'text-cyan-600' : 'text-cyan-400'
+                  }`}
+                />
+                <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 font-bold shadow-[0_0_12px_rgba(6,182,212,0.45)]">
+                  {renderLangIcon(currentLang)}
+                  <span>{currentLang.displayCode}</span>
+                </span>
+                <ChevronRight
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    langOpen ? '-rotate-90' : 'rotate-90'
+                  } ${isLight ? 'text-slate-500' : 'text-slate-400'}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                    transition={{ duration: 0.16 }}
+                    role="menu"
+                    className={`absolute right-0 top-[calc(100%+8px)] z-50 min-w-[168px] p-1.5 rounded-2xl border backdrop-blur-xl flex flex-col gap-1 ${
+                      isLight
+                        ? 'bg-white/95 border-slate-200 shadow-xl'
+                        : 'bg-[#0f172a]/95 border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.55)]'
+                    }`}
+                  >
+                    {languages.map((l) => {
+                      const active = lang === l.code;
+                      return (
+                        <button
+                          key={l.code}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setLang(l.code);
+                            setLangOpen(false);
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2.5 transition-all ${
+                            active
+                              ? 'bg-cyan-400 text-slate-950 font-bold shadow-[0_0_14px_rgba(6,182,212,0.45)]'
+                              : isLight
+                              ? 'text-slate-700 font-medium hover:bg-slate-100 hover:text-slate-950'
+                              : 'text-slate-200 font-medium hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            {renderLangIcon(l)}
+                            <span dir={l.code === 'ckb' ? 'rtl' : 'ltr'}>{l.label}</span>
+                          </span>
+                          <span
+                            className={`text-[11px] font-bold ${
+                              active
+                                ? 'text-slate-950'
+                                : isLight
+                                ? 'text-slate-400'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            {l.displayCode}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
+
+            {/* Circular Theme Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle Color Theme"
+              title={isLight ? 'Deep Night Teması' : 'Minimal Light Teması'}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border shrink-0 transition-all backdrop-blur-md ${
+                isLight
+                  ? 'bg-white/90 border-slate-200/90 text-cyan-600 hover:bg-slate-100 shadow-sm'
+                  : 'bg-[#111827]/85 border-white/10 text-cyan-400 hover:bg-white/10 shadow-lg'
+              }`}
+            >
+              {isLight ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
           </div>
         </div>
       </header>
 
       <main className="relative z-10">
-        
         {/* =========================================================
-            HERO SECTION WITH PROMINENT ANIMATED LOGO
+            HERO: HEADLINE + CINEMATIC PARTICLE LOGO
         ========================================================= */}
-        <section className="relative min-h-screen flex items-center justify-center pt-20 sm:pt-24 pb-16 px-5 sm:px-8">
-          <div className="max-w-6xl mx-auto w-full flex flex-col items-center text-center">
-            
-            {/* Top Technology Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs sm:text-sm font-sans mb-4 sm:mb-5 shadow-lg transition-colors ${
-                isLight
-                  ? 'bg-white/80 backdrop-blur-md border border-slate-200 text-slate-700 shadow-slate-200/50'
-                  : 'bg-slate-900/60 backdrop-blur-md border border-white/10 text-slate-200 shadow-black/40 hover:border-cyan-500/30'
-              }`}
-            >
-              <Sparkles size={15} className="text-amber-400" />
-              <span className="tracking-wide font-medium">{t.hero.badge}</span>
-            </motion.div>
-
-            {/* ====================================================
-                CINEMATIC CENTERPIECE: 3D FLOATING & TILT, AMBIENT PULSE, NEON WAVE & DIGITAL PIXEL STREAM
-            ==================================================== */}
-            <HeroCinematicLogo
-              featherCleanSrc={featherCleanSrc}
-              textSrc={textSrc}
-              nativeParticles={LOGO_NATIVE_PARTICLES}
-              isLightMode={isLight}
-            />
-
-            {/* Main Headline with Balanced Color Harmony (Smaller on mobile/tablet so it never overshadows the logo) */}
-            <motion.h1 
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-extrabold tracking-tight max-w-xl md:max-w-2xl lg:max-w-4xl leading-[1.18] mb-3.5 sm:mb-4 md:mb-5 lg:mb-6 drop-shadow-sm"
-            >
-              <span className={isLight ? "text-slate-950" : "text-white"}>
-                {t.hero.title}{' '}
-              </span>
-              <span className="text-gradient-peacock block sm:inline drop-shadow-[0_0_30px_rgba(6,182,212,0.35)]">
-                {t.hero.highlight}
-              </span>
-            </motion.h1>
-
-            {/* Subtitle with Refined Contrast & Readability */}
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className={`text-xs sm:text-sm md:text-base lg:text-xl font-normal max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl mx-auto leading-relaxed mb-7 sm:mb-8 lg:mb-10 antialiased ${
-                isLight ? 'text-slate-600' : 'text-slate-300'
-              }`}
-            >
-              {t.hero.subtitle}
-            </motion.p>
-
-            {/* Call To Action Buttons */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
-              className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center w-full max-w-md"
-            >
-              <a
-                href="#content"
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/30 hover:scale-[1.02] transition-all duration-300"
-              >
-                <MonitorPlay size={18} />
-                <span>{t.hero.exploreCta}</span>
-              </a>
-
-              <a
-                href="#about"
-                className={`inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-sm transition-all duration-300 ${
-                  isLight
-                    ? 'bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 shadow-sm'
-                    : 'glass-panel border border-white/20 text-white hover:bg-white/10 hover:border-cyan-400/40'
-                }`}
-              >
-                <Sparkles size={18} className="text-cyan-500" />
-                <span>{t.nav.about}</span>
-              </a>
-            </motion.div>
-
-            {/* Quick Stats Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              className={`grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-16 w-full max-w-4xl pt-10 border-t ${
-                isLight ? 'border-slate-200' : 'border-white/10'
-              }`}
-            >
-              {t.stats.map((stat, i) => (
-                <div key={i} className={`flex flex-col items-center p-3 rounded-2xl transition-colors ${
-                  isLight ? 'bg-white border border-slate-200 shadow-sm' : 'bg-white/[0.02] border border-white/5'
-                }`}>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-amber-500 font-mono">
-                    {stat.number}
-                  </span>
-                  <span className={`text-xs sm:text-sm mt-1 font-medium ${
-                    isLight ? 'text-slate-600' : 'text-slate-400'
-                  }`}>{stat.label}</span>
+        <section className="hero">
+          <div className="wrap">
+            <div className="hero-grid">
+              <div className="hero-copy">
+                <span className="hero-badge">
+                  <Sparkles size={16} /> {t.hero.badge}
+                </span>
+                <h1>
+                  <span className="hero-title-main">{t.hero.title}</span>
+                  <em>{t.hero.highlight}</em>
+                </h1>
+                <p className="lead">{t.hero.subtitle}</p>
+              </div>
+              <div className="hero-logo">
+                <HeroCinematicLogo
+                  featherCleanSrc={featherCleanSrc}
+                  textSrc={textSrc}
+                  nativeParticles={LOGO_NATIVE_PARTICLES}
+                  isLightMode={isLight}
+                />
+              </div>
+            </div>
+            <div className="hero-stats">
+              {t.stats.map((st, idx) => (
+                <div className={`hero-stat ${idx === 3 ? 'hero-stat-hybrid' : ''}`} key={idx}>
+                  <b>{st.number}</b>
+                  <span>{st.label}</span>
                 </div>
               ))}
-            </motion.div>
-
+            </div>
           </div>
         </section>
-
 
         {/* =========================================================
             FEATURED CONTENT: YOUTUBE ANIMATION CHANNELS
         ========================================================= */}
-        <section id="content" className="py-16 sm:py-20 lg:py-24 px-3.5 sm:px-3.5 lg:px-8 relative">
-          <div className="max-w-7xl mx-auto">
-            
-            <div className="flex flex-col items-center text-center mb-10 sm:mb-12">
-              <span className={`text-[11px] font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2.5 ${
-                isLight ? 'bg-cyan-100 text-cyan-800 border border-cyan-300' : 'text-cyan-400 bg-cyan-950/60 border border-cyan-500/30'
-              }`}>
-                {t.contentSection.badge}
-              </span>
-              <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mb-3 ${
-                isLight ? 'text-slate-950' : 'text-white'
-              }`}>
-                {t.contentSection.title}
-              </h2>
-              <p className={`max-w-xl text-xs sm:text-sm lg:text-base leading-relaxed ${
-                isLight ? 'text-slate-600' : 'text-slate-400'
-              }`}>
-                {t.contentSection.subtitle}
-              </p>
+        <section id="content">
+          <div className="wrap">
+            <div className="sec-head">
+              <span className="eyebrow">{t.contentSection.badge}</span>
+              <h2>{t.contentSection.title}</h2>
+              <p className="lead">{t.contentSection.subtitle}</p>
             </div>
-
-            {/* Three Channel Cards - Edge-to-Edge Prominent Video Windows & Centered YouTube CTA */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-3 lg:gap-7">
-              {channels.map((ch, idx) => (
-                <motion.div
-                  key={ch.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.12, duration: 0.5 }}
-                  className={`group relative rounded-2xl lg:rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-2xl border ${
-                    isLight 
-                      ? 'bg-white border-slate-200/90 shadow-md hover:border-cyan-500/50 hover:shadow-cyan-500/10'
-                      : 'glass-panel border-white/15 hover:border-cyan-400/60 hover:shadow-cyan-500/20'
-                  }`}
-                >
-                  <div>
-                    {/* Edge-to-Edge Prominent Video Window (Larger & More Visible on Tablet & All Screens) */}
-                    <div 
-                      onClick={() => setActivePreview(ch.id)}
-                      className={`relative aspect-video sm:aspect-[16/11] lg:aspect-video w-full overflow-hidden border-b transition-all cursor-pointer group/thumb ${
-                        isLight ? 'bg-slate-900 border-slate-200' : 'bg-slate-950 border-white/10'
-                      }`}
-                      title={`${ch.name} - ${ch.videoTitle} önizlemesini aç`}
-                    >
-                      {/* Real YouTube Video Thumbnail */}
-                      <img 
-                        src={`https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`}
-                        alt={`${ch.name} - ${ch.videoTitle}`}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
-                        loading="lazy"
-                      />
-
-                      {/* Subtle Bottom Vignette Only for Song Title Legibility */}
-                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
-
-                      {/* Prominent Center Play Button */}
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="w-11 h-11 sm:w-11 sm:h-11 lg:w-13 lg:h-13 bg-red-600/95 group-hover/thumb:bg-red-500 rounded-full text-white shadow-xl shadow-black/60 transform group-hover/thumb:scale-110 transition-all duration-300 flex items-center justify-center border-2 border-white/30">
-                          <Play size={18} fill="currentColor" className="ml-0.5" />
-                        </span>
+            <div className="channels">
+              {channels.map(ch => (
+                <article className="ch" key={ch.id}>
+                  <button
+                    type="button"
+                    className="ch-thumb"
+                    onClick={() => setActivePreview(ch.id)}
+                    title={`${ch.videoTitle} – ${t.contentSection.previewButton}`}
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${ch.videoId}/maxresdefault.jpg`}
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (!target.src.includes('hqdefault.jpg')) {
+                          target.src = `https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`;
+                        }
+                      }}
+                      alt={`${ch.name} - ${ch.videoTitle}`}
+                      loading="lazy"
+                    />
+                    <span className="play">
+                      <YoutubeIcon className="w-5 h-5 text-red-500" />
+                      <span>{ch.videoTitle}</span>
+                    </span>
+                  </button>
+                  <div className="ch-body">
+                    <div className="ch-top">
+                      <div>
+                        <h3>{ch.name}</h3>
+                        <span className="handle">{ch.handle}</span>
                       </div>
-
-                      {/* Clean Song Title Bar at Bottom of Video */}
-                      <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between gap-1.5 pointer-events-none">
-                        <span className="text-[11px] sm:text-xs font-bold text-white drop-shadow-md truncate">
-                          {ch.videoTitle}
-                        </span>
-                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/75 text-cyan-300 border border-white/20 font-semibold shrink-0">
-                          {ch.subscribers}
-                        </span>
-                      </div>
+                      <span className="reach">{ch.subscribers}</span>
                     </div>
-
-                    {/* Compact, Clean Text Content Below Video */}
-                    <div className="p-3.5 sm:p-3 lg:p-5 pb-2.5 sm:pb-2.5 lg:pb-3.5 relative z-10">
-                      <div className="flex items-baseline justify-between gap-1.5 mb-1">
-                        <h3 className={`text-sm sm:text-sm lg:text-lg font-bold tracking-tight truncate transition-colors ${
-                          isLight ? 'text-slate-900 group-hover:text-cyan-600' : 'text-white group-hover:text-cyan-300'
-                        }`}>
-                          {ch.name}
-                        </h3>
-                        <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-                          {ch.handle}
-                        </span>
-                      </div>
-
-                      <p className={`text-[11px] sm:text-[11px] lg:text-xs leading-relaxed line-clamp-2 ${
-                        isLight ? 'text-slate-600' : 'text-slate-300/90'
-                      }`}>
-                        {lang === 'en' ? ch.descEn : ch.descTr}
-                      </p>
+                    <div className="tags">
+                      {ch.tags.map(tag => <span key={tag}>{tag}</span>)}
                     </div>
-                  </div>
-
-                  {/* Single Centered "YouTube'da İzle" Button */}
-                  <div className={`px-3.5 sm:px-3 lg:px-5 pb-3.5 sm:pb-3 lg:pb-5 pt-2.5 border-t flex items-center justify-center relative z-10 ${
-                    isLight ? 'border-slate-100' : 'border-white/10'
-                  }`}>
-                    <a
-                      href={ch.videoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs bg-red-600 hover:bg-red-500 text-white transition-all shadow-md shadow-red-600/20 text-center"
-                      title={`${ch.videoTitle} videosunu YouTube'da aç`}
-                    >
-                      <YoutubeIcon className="w-4 h-4 shrink-0" />
-                      <span>{t.contentSection.watchButton}</span>
-                      <ExternalLink size={12} className="shrink-0 opacity-85" />
+                    <p>{ch.desc[lang] || ch.desc.tr}</p>
+                    <a className="btn btn-ghost" href={ch.url} target="_blank" rel="noopener noreferrer">
+                      <YoutubeIcon className="w-5 h-5 text-red-500" />
+                      {t.contentSection.watchButton}
                     </a>
                   </div>
-                </motion.div>
+                </article>
               ))}
             </div>
-
           </div>
         </section>
 
-
         {/* =========================================================
-            ABOUT SECTION: PHILOSOPHY & PIYA IDENTITY
+            SERVICES
         ========================================================= */}
-        <section id="about" className={`py-24 px-5 sm:px-8 relative ${
-          isLight ? 'bg-gradient-to-b from-transparent via-slate-100/60 to-transparent' : 'bg-gradient-to-b from-transparent via-slate-900/40 to-transparent'
-        }`}>
-          <div className="max-w-7xl mx-auto">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-              
-              {/* Left Column: Visual Showcase with Animated Logo & Highlights */}
-              <motion.div 
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-                className="lg:col-span-5 relative"
-              >
-                <div className={`relative rounded-3xl p-8 overflow-hidden shadow-2xl border transition-colors ${
-                  isLight
-                    ? 'bg-white border-slate-200/90 shadow-slate-200/70'
-                    : 'glass-panel border-white/10 shadow-black/50'
-                }`}>
-                  {/* Subtle Background Glow */}
-                  <div className={`absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none ${
-                    isLight ? 'bg-cyan-500/10' : 'bg-cyan-500/15'
-                  }`} />
-                  <div className={`absolute bottom-0 left-0 w-48 h-48 rounded-full blur-3xl pointer-events-none ${
-                    isLight ? 'bg-amber-500/10' : 'bg-amber-500/15'
-                  }`} />
-
-                  {/* Logo Display inside About */}
-                  <div className="flex flex-col items-center text-center mb-8">
-                    <motion.div
-                      animate={{ y: [0, -8, 0] }}
-                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                      className={`p-4 rounded-2xl shadow-xl border mb-4 transition-colors ${
-                        isLight ? 'bg-slate-50 border-slate-200 shadow-slate-200/60' : 'bg-white shadow-white/10 border-white/90'
-                      }`}
-                    >
-                      <img 
-                        src={logoSrc} 
-                        alt="Piya Studio Emblem" 
-                        className="w-32 h-auto object-contain"
-                      />
-                    </motion.div>
-                    <h4 className={`text-xl font-bold tracking-wide transition-colors ${
-                      isLight ? 'text-slate-900' : 'text-white'
-                    }`}>PIYA STUDIO</h4>
-                    <span className="text-xs font-mono text-cyan-500 mt-1 uppercase tracking-widest font-semibold">
-                      Animation • Production • Multilingual IP • Ajans
-                    </span>
-                  </div>
-
-                  {/* Key Strengths Checklist */}
-                  <div className="space-y-4">
-                    <div className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors ${
-                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/5'
-                    }`}>
-                      <div className="p-2 rounded-lg bg-cyan-500/20 text-cyan-500 mt-0.5">
-                        <Palette size={18} />
-                      </div>
-                      <div>
-                        <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{t.about.feature1.title}</h5>
-                        <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{t.about.feature1.desc}</p>
-                      </div>
-                    </div>
-
-                    <div className={`flex items-start gap-3 p-3.5 rounded-xl border transition-colors ${
-                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/5'
-                    }`}>
-                      <div className="p-2 rounded-lg bg-amber-500/20 text-amber-500 mt-0.5">
-                        <Cpu size={18} />
-                      </div>
-                      <div>
-                        <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{t.about.feature2.title}</h5>
-                        <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{t.about.feature2.desc}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-              </motion.div>
-
-              {/* Right Column: Detailed Philosophy Story */}
-              <motion.div 
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-                className="lg:col-span-7 flex flex-col justify-center"
-              >
-                <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full self-start mb-4 border ${
-                  isLight
-                    ? 'text-amber-800 bg-amber-100 border-amber-300'
-                    : 'text-amber-400 bg-amber-950/60 border-amber-500/30'
-                }`}>
-                  {t.about.badge}
-                </span>
-
-                <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-8 ${
-                  isLight ? 'text-slate-950' : 'text-white'
-                }`}>
-                  {t.about.title}
-                </h2>
-
-                {/* Section 1: Piya Meaning */}
-                <div className={`mb-8 p-6 rounded-2xl border transition-colors ${
-                  isLight
-                    ? 'bg-cyan-50/70 border-cyan-200'
-                    : 'bg-cyan-950/30 border-cyan-500/20'
-                }`}>
-                  <div className={`flex items-center gap-2.5 font-bold text-lg mb-2 ${
-                    isLight ? 'text-cyan-800' : 'text-cyan-300'
-                  }`}>
-                    <Users size={20} />
-                    <h3>{t.about.meaningTitle}</h3>
-                  </div>
-                  <p className={`text-sm sm:text-base leading-relaxed ${
-                    isLight ? 'text-slate-700' : 'text-slate-300'
-                  }`}>
-                    {t.about.meaningText}
-                  </p>
-                </div>
-
-                {/* Section 2: Classical + AI Philosophy */}
-                <div className={`p-6 rounded-2xl border transition-colors ${
-                  isLight
-                    ? 'bg-amber-50/70 border-amber-200'
-                    : 'bg-amber-950/20 border-amber-500/20'
-                }`}>
-                  <div className={`flex items-center gap-2.5 font-bold text-lg mb-2 ${
-                    isLight ? 'text-amber-800' : 'text-amber-300'
-                  }`}>
-                    <Sparkles size={20} />
-                    <h3>{t.about.philosophyTitle}</h3>
-                  </div>
-                  <p className={`text-sm sm:text-base leading-relaxed ${
-                    isLight ? 'text-slate-700' : 'text-slate-300'
-                  }`}>
-                    {t.about.philosophyText}
-                  </p>
-                </div>
-
-              </motion.div>
-
+        <section id="services" className="tight-top">
+          <div className="wrap">
+            <div className="sec-head">
+              <span className="eyebrow">{t.services.badge}</span>
+              <h2>{t.services.title}</h2>
             </div>
-
+            <div className="services">
+              {t.services.items.map((item, i) => {
+                const Icon = serviceIcons[i % serviceIcons.length];
+                return (
+                  <div className={`svc ${i === 0 ? 'svc-feature' : ''}`} key={i}>
+                    <Icon size={26} />
+                    <span className="svc-tag">{item.tag}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-
         {/* =========================================================
-            PRODUCTION PIPELINE: 4-STAGE MODERN WORKFLOW
+            PIPELINE
         ========================================================= */}
-        <section id="pipeline" className="py-24 px-5 sm:px-8 relative">
-          <div className="max-w-7xl mx-auto">
-            
-            <div className="flex flex-col items-center text-center mb-16">
-              <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full border mb-3 ${
-                isLight
-                  ? 'text-emerald-800 bg-emerald-100 border-emerald-300'
-                  : 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30'
-              }`}>
-                {t.pipeline.badge}
-              </span>
-              <h2 className={`text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 ${
-                isLight ? 'text-slate-950' : 'text-white'
-              }`}>
-                {t.pipeline.title}
-              </h2>
-              <p className={`max-w-2xl text-base sm:text-lg ${
-                isLight ? 'text-slate-600' : 'text-slate-400'
-              }`}>
-                {t.pipeline.subtitle}
-              </p>
+        <section id="pipeline" className="tight-top">
+          <div className="wrap">
+            <div className="sec-head">
+              <span className="eyebrow">{t.pipeline.badge}</span>
+              <h2>{t.pipeline.title}</h2>
+              <p className="lead">{t.pipeline.subtitle}</p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {t.pipeline.steps.map((st, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.6 }}
-                  className={`rounded-3xl p-7 flex flex-col justify-between border transition-all duration-300 group ${
-                    isLight
-                      ? 'bg-white border-slate-200/90 shadow-md shadow-slate-100 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/10'
-                      : 'glass-panel border-white/10 hover:border-cyan-400/40'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <span className={`text-4xl font-extrabold font-mono transition-colors ${
-                        isLight
-                          ? 'text-slate-300 group-hover:text-cyan-600'
-                          : 'text-slate-700 group-hover:text-cyan-400'
-                      }`}>
-                        {st.number}
-                      </span>
-                      <span className={`text-[11px] font-mono px-2.5 py-1 rounded-full border ${
-                        isLight
-                          ? 'bg-slate-100 border-slate-200 text-slate-700'
-                          : 'bg-white/5 border-white/10 text-slate-300'
-                      }`}>
-                        {st.tag}
-                      </span>
-                    </div>
-
-                    <h3 className={`text-lg font-bold mb-3 transition-colors ${
-                      isLight
-                        ? 'text-slate-900 group-hover:text-cyan-700'
-                        : 'text-white group-hover:text-cyan-300'
-                    }`}>
-                      {st.title}
-                    </h3>
-                    <p className={`text-sm leading-relaxed ${
-                      isLight ? 'text-slate-600' : 'text-slate-400'
-                    }`}>
-                      {st.desc}
-                    </p>
-                  </div>
-
-                  <div className={`mt-8 pt-4 border-t flex items-center gap-2 text-xs font-mono transition-colors ${
-                    isLight
-                      ? 'border-slate-100 text-slate-500 group-hover:text-slate-700'
-                      : 'border-white/5 text-slate-500 group-hover:text-slate-300'
-                  }`}>
-                    <CheckCircle2 size={14} className="text-emerald-500" />
-                    <span>Piya Quality Standard</span>
-                  </div>
-                </motion.div>
+            <ol className="steps">
+              {t.pipeline.steps.map((step, i) => (
+                <li className="step" key={i}>
+                  <span className="num" style={{ borderColor: stepColors[i % stepColors.length] }}>{i + 1}</span>
+                  <span className="kind">{step.tag}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
+                </li>
               ))}
-            </div>
-
+            </ol>
           </div>
         </section>
 
+        {/* =========================================================
+            ABOUT / STORY
+        ========================================================= */}
+        <section id="about" className="story">
+          <div className="wrap story-grid">
+            <figure className="story-art">
+              <img src={origLogoSrc} alt="Piya Studio Animation" />
+            </figure>
+            <div className="story-copy">
+              <span className="eyebrow">{t.about.badge}</span>
+              <h2>{t.about.meaningTitle}</h2>
+              <p>{t.about.meaningText}</p>
+              <h3>{t.about.philosophyTitle}</h3>
+              <p>{t.about.philosophyText}</p>
+            </div>
+          </div>
+        </section>
 
         {/* =========================================================
-            CONTACT SECTION
+            CONTACT
         ========================================================= */}
-        <section id="contact" className="py-24 px-5 sm:px-8 relative">
-          <div className="max-w-4xl mx-auto">
-            
-            <div className={`rounded-3xl p-8 sm:p-12 border relative overflow-hidden shadow-2xl transition-colors ${
-              isLight
-                ? 'bg-white border-slate-200 shadow-slate-200/80'
-                : 'glass-panel border-white/15 shadow-black/60'
-            }`}>
-              <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-cyan-500/20 to-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="text-center mb-10">
-                <span className={`text-xs font-mono font-semibold uppercase tracking-widest px-3 py-1 rounded-full border mb-3 inline-block ${
-                  isLight
-                    ? 'text-cyan-800 bg-cyan-100 border-cyan-300'
-                    : 'text-cyan-400 bg-cyan-950/60 border-cyan-500/30'
-                }`}>
-                  {t.contact.badge}
-                </span>
-                <h2 className={`text-3xl sm:text-4xl font-extrabold tracking-tight mb-3 ${
-                  isLight ? 'text-slate-950' : 'text-white'
-                }`}>
-                  {t.contact.title}
-                </h2>
-                <p className={`text-sm sm:text-base max-w-xl mx-auto ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
-                }`}>
-                  {t.contact.text}
-                </p>
-              </div>
-
-              {/* Quick Contact Link Card */}
-              <div className="grid grid-cols-1 gap-4 mb-8">
-                <a 
-                  href="mailto:info@piyastudio.com" 
-                  className={`flex items-center gap-3.5 p-4 rounded-2xl border transition-all ${
-                    isLight
-                      ? 'bg-slate-50 border-slate-200 hover:border-cyan-400 hover:bg-slate-100'
-                      : 'bg-white/[0.03] border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-500">
-                    <Mail size={20} />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>E-Posta</span>
-                    <span className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>info@piyastudio.com</span>
-                  </div>
+        <section id="contact">
+          <div className="wrap">
+            <div className="contact-card">
+              <div className="contact-copy">
+                <span className="eyebrow">{t.contact.badge}</span>
+                <h2>{t.contact.title}</h2>
+                <p className="lead">{t.contact.text}</p>
+                <a className="mail" href="mailto:info@piyastudio.com">
+                  <Mail size={22} />
+                  <span>info@piyastudio.com</span>
                 </a>
               </div>
-
-              {/* Direct Mailto Message Form */}
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="contact-name" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                      {t.contact.formName}
-                    </label>
+              <form onSubmit={handleFormSubmit} className="contact-form">
+                <div className="row2">
+                  <div className="field">
+                    <label htmlFor="contact-name">{t.contact.formName}</label>
                     <input
                       id="contact-name"
                       type="text"
                       name="name"
+                      autoComplete="name"
                       required
+                      placeholder="Piya Studio"
                       value={formState.name}
                       onChange={(e) => setFormState(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="Piya Studio"
-                      className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
-                        isLight
-                          ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
-                          : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
-                      }`}
                     />
                   </div>
-                  <div>
-                    <label htmlFor="contact-email" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                      {t.contact.formEmail}
-                    </label>
+                  <div className="field">
+                    <label htmlFor="contact-email">{t.contact.formEmail}</label>
                     <input
                       id="contact-email"
                       type="email"
                       name="email"
+                      autoComplete="email"
                       required
+                      placeholder="piyastudioanimation@gmail.com"
                       value={formState.email}
                       onChange={(e) => setFormState(prev => ({ ...prev, email: e.target.value }))}
-                      placeholder="piyastudioanimation@gmail.com"
-                      className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:outline-none focus:border-cyan-400 ${
-                        isLight
-                          ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
-                          : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
-                      }`}
                     />
                   </div>
                 </div>
-
-                <div>
-                  <label htmlFor="contact-message" className={`block text-xs font-mono mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                    {t.contact.formMessage}
-                  </label>
+                <div className="field">
+                  <label htmlFor="contact-message">{t.contact.formMessage}</label>
                   <textarea
                     id="contact-message"
                     name="message"
-                    rows={4}
+                    rows={5}
                     required
+                    placeholder={t.contact.formMessagePlaceholder}
                     value={formState.message}
                     onChange={(e) => setFormState(prev => ({ ...prev, message: e.target.value }))}
-                    placeholder="Animasyon projeniz, çizgi dizi fikriniz veya iş birliği talebiniz..."
-                    className={`w-full px-4 py-3 rounded-xl border text-sm transition-colors resize-none focus:outline-none focus:border-cyan-400 ${
-                      isLight
-                        ? 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white'
-                        : 'bg-slate-900/80 border-white/10 text-white placeholder-slate-600'
-                    }`}
                   />
                 </div>
-
-                <div className="flex items-center justify-center pt-2">
-                  <button
-                    type="submit"
-                    disabled={formSubmitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-3.5 rounded-full font-bold text-sm bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 text-slate-950 hover:shadow-lg hover:shadow-cyan-400/25 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    <Send size={16} className={formSubmitting ? 'animate-pulse' : ''} />
-                    <span>{formSubmitting ? 'Gönderiliyor...' : t.contact.button}</span>
-                  </button>
-                </div>
-
+                <button type="submit" className="btn btn-primary" disabled={formSubmitting}>
+                  <Send size={16} />
+                  <span>{formSubmitting ? 'Gönderiliyor...' : t.contact.button}</span>
+                </button>
                 {formSent && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-sm flex items-center gap-2"
-                  >
-                    <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
-                    <span>Mesajınız başarıyla iletildi</span>
-                  </motion.div>
+                  <p className="form-msg ok" role="status"><CheckCircle2 size={18} />Mesajınız başarıyla iletildi</p>
                 )}
-
                 {formError && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs sm:text-sm flex items-center justify-between gap-2"
-                  >
+                  <p className="form-msg err" role="alert">
                     <span>{formError}</span>
-                    <button
-                      type="button"
-                      onClick={() => setFormError(null)}
-                      className="text-red-300 hover:text-white p-1"
-                    >
-                      <X size={16} />
-                    </button>
-                  </motion.div>
+                    <button type="button" onClick={() => setFormError(null)} aria-label="Kapat"><X size={16} /></button>
+                  </p>
                 )}
               </form>
-
             </div>
-
           </div>
         </section>
-
       </main>
 
       {/* =========================================================
@@ -1734,8 +1359,8 @@ export const App: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Real Embedded YouTube Video Player for the User-Provided Exact Video */}
-                    <div className="relative aspect-video rounded-2xl overflow-hidden mb-5 bg-black border border-white/10 shadow-2xl">
+                    {/* Real Embedded YouTube Video Player */}
+                    <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
                       <iframe
                         src={`https://www.youtube.com/embed/${selected.videoId}?autoplay=1&rel=0`}
                         title={selected.videoTitle}
@@ -1745,45 +1370,6 @@ export const App: React.FC = () => {
                         allowFullScreen
                       />
                     </div>
-
-                    {/* Action Buttons */}
-                    <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t ${
-                      isLight ? 'border-slate-200' : 'border-white/10'
-                    }`}>
-                      <a
-                        href={selected.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-xs font-mono hover:underline ${
-                          isLight ? 'text-slate-600 hover:text-cyan-600' : 'text-slate-400 hover:text-cyan-400'
-                        }`}
-                      >
-                        {selected.handle} • YouTube Kanalı
-                      </a>
-
-                      <div className="flex items-center gap-3 w-full sm:w-auto">
-                        <button
-                          onClick={() => setActivePreview(null)}
-                          className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                            isLight ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-white/10 text-white hover:bg-white/20'
-                          }`}
-                        >
-                          Kapat
-                        </button>
-
-                        <a
-                          href={selected.videoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors flex items-center justify-center gap-2 shadow-md shadow-red-600/30"
-                        >
-                          <YoutubeIcon className="w-4 h-4" />
-                          <span>YouTube'da İzle</span>
-                          <ExternalLink size={14} />
-                        </a>
-                      </div>
-                    </div>
-
                   </div>
                 );
               })()}
@@ -1793,127 +1379,22 @@ export const App: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================
-          FOOTER SECTION WITH LOGO & SOCIAL
+          FOOTER
       ========================================================= */}
-      <footer className={`py-16 border-t text-sm relative z-10 transition-colors ${
-        isLight
-          ? 'bg-slate-100 border-slate-200 text-slate-600'
-          : 'bg-[#060910] border-white/10 text-slate-400'
-      }`}>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
-            
-            {/* Left: Brand with animated Logo */}
-            <div className="flex items-center gap-4">
-              <motion.div
-                whileHover={{ rotate: 5, scale: 1.05 }}
-                className={`p-1.5 rounded-2xl shadow-md border ${
-                  isLight ? 'bg-white border-slate-200 shadow-slate-200/50' : 'bg-white shadow-white/15 border-white/80'
-                }`}
-              >
-                <img 
-                  src={featherSrc} 
-                  alt="Piya Studio Logo" 
-                  className="h-10 sm:h-11 w-auto object-contain"
-                />
-              </motion.div>
-              <div className="flex flex-col">
-                <span className={`text-xl font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>PIYA STUDIO</span>
-                <span className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                  {t.footer.tagline}
-                </span>
-              </div>
-            </div>
-
-            {/* Middle: Language Quick Switcher with Pomegranate for Sorani & Oak Acorn for Zazaki */}
-            <div className={`flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-full border transition-colors ${
-              isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-white/5 border-white/10'
-            }`}>
-              {languages.map(l => (
-                <button
-                  key={l.code}
-                  onClick={() => setLang(l.code)}
-                  className={`px-3 py-1 text-xs rounded-full transition-colors flex items-center gap-1.5 ${
-                    lang === l.code 
-                      ? 'bg-cyan-500 text-black font-bold' 
-                      : isLight 
-                        ? 'text-slate-600 hover:text-slate-900' 
-                        : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {l.isAcorn ? (
-                    <span className="inline-flex items-center text-amber-500">
-                      <AcornIcon className="w-3.5 h-3.5" />
-                    </span>
-                  ) : l.isPomegranate ? (
-                    <span className="inline-flex items-center">
-                      <PomegranateIcon className="w-3.5 h-3.5" />
-                    </span>
-                  ) : (
-                    <span>{l.flag}</span>
-                  )}
-                  <span>{l.label} ({l.displayCode})</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Right: Social & Channel Links */}
-            <div className="flex items-center gap-3">
-              <a
-                href="https://www.youtube.com/@SimoreKids"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`p-3 rounded-full hover:bg-red-600 hover:text-white transition-colors border ${
-                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
-                }`}
-                title="Simore Kids YouTube"
-              >
-                <YoutubeIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.youtube.com/@Pinpinokids"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`p-3 rounded-full hover:bg-amber-500 hover:text-black transition-colors border ${
-                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
-                }`}
-                title="Pinpinok Kids YouTube"
-              >
-                <YoutubeIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.youtube.com/@SapsirikTV"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`p-3 rounded-full hover:bg-purple-600 hover:text-white transition-colors border ${
-                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
-                }`}
-                title="Şapşirik TV YouTube"
-              >
-                <YoutubeIcon className="w-5 h-5" />
-              </a>
-              <a
-                href="mailto:info@piyastudio.com"
-                className={`p-3 rounded-full hover:bg-cyan-500 hover:text-black transition-colors border ${
-                  isLight ? 'bg-white border-slate-200 text-slate-700 shadow-sm' : 'bg-white/5 border-white/10 text-slate-300'
-                }`}
-                title="Email Piya Studio"
-              >
-                <Mail size={18} />
-              </a>
-            </div>
-
-          </div>
-
-          <div className={`flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t text-xs ${
-            isLight ? 'border-slate-200 text-slate-500' : 'border-white/5 text-slate-500'
-          }`}>
-            <p>{t.footer.copyright}</p>
-            <p className="font-mono">Piya (Bi hev re / Pîya / Together / Zusammen)</p>
+      <footer className="foot">
+        <div className="wrap">
+          <div className="foot-row">
+            <a href="#" className="brand" aria-label="Piya Studio">
+              <img src={featherSrc} alt="" width={40} height={42} />
+              <span>
+                <span className="brand-name">piya <span>studio</span></span>
+                <span className="brand-sub foot-tag">{t.footer.tagline}</span>
+              </span>
+            </a>
+            <p className="text-sm">{t.footer.copyright}</p>
           </div>
         </div>
       </footer>
-
     </div>
   );
 };

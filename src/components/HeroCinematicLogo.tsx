@@ -41,7 +41,7 @@ interface DigitalPixel {
   maxLife: number;
 }
 
-const PIXEL_PALETTE = ['#00f2fe', '#4facfe', '#a18cd1', '#ff9a44'];
+const PIXEL_PALETTE = ['#00f2fe', '#ff9a44', '#a18cd1', '#f59e0b'];
 
 export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
   featherCleanSrc,
@@ -86,8 +86,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     mouseY.set(0);
   };
 
-  // High-performance Canvas for Digital Pixel Stream + Neon Sine Wave
-  // Optimized on Mobile & Tablet (no software shadowBlur, 1x DPR, fewer pixels, 30fps throttle, auto-pause offscreen)
+  // High-performance Canvas for Digital Pixel Stream + Neon Sine Wave (exact piyastudio.com behavior)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -108,7 +107,6 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 1024;
       setIsMobileOrTablet(mobileMode);
       const rect = canvas.getBoundingClientRect();
-      // 1x DPR on mobile/tablet to reduce pixel fill rate by 4x; up to 2x on desktop
       const dpr = mobileMode ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.width = Math.max(Math.round(rect.width * dpr), mobileMode ? 380 : 680);
       height = canvas.height = Math.max(Math.round(rect.height * dpr), mobileMode ? 260 : 460);
@@ -117,13 +115,12 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // 14 lightweight pixels on mobile/tablet vs 42 on desktop
     const pixels: DigitalPixel[] = [];
-    const count = mobileMode ? 14 : 42;
+    const count = mobileMode ? 6 : 14;
 
     const createPixel = (initialScatter = false): DigitalPixel => {
-      const spawnX = (width * 0.44) + (Math.random() * (width * 0.22) - (width * 0.12));
-      const spawnY = (height * 0.28) + Math.random() * (height * 0.48);
+      const spawnX = width * 0.44 + (Math.random() * (width * 0.22) - width * 0.12);
+      const spawnY = height * 0.28 + Math.random() * (height * 0.48);
 
       const maxLife = 90 + Math.random() * 100;
       const initialLife = initialScatter ? Math.random() * maxLife : 0;
@@ -131,12 +128,12 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       return {
         x: initialScatter ? spawnX - Math.random() * (width * 0.35) : spawnX,
         y: initialScatter ? spawnY - Math.random() * (height * 0.25) : spawnY,
-        size: mobileMode ? 2.5 + Math.random() * 3 : 3 + Math.random() * 4.5,
+        size: mobileMode ? 2.2 + Math.random() * 2.5 : 2.5 + Math.random() * 3.5,
         vx: -(0.45 + Math.random() * 0.75),
         vy: -(0.15 + Math.random() * 0.35),
         color: PIXEL_PALETTE[Math.floor(Math.random() * PIXEL_PALETTE.length)],
         alpha: 0,
-        maxAlpha: mobileMode ? 0.38 + Math.random() * 0.42 : 0.4 + Math.random() * 0.55,
+        maxAlpha: mobileMode ? 0.28 + Math.random() * 0.32 : 0.32 + Math.random() * 0.38,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.03,
         life: initialLife,
@@ -157,7 +154,6 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         return;
       }
 
-      // Throttle canvas to 30fps on mobile/tablet to cut CPU usage in half while keeping smooth motion
       if (mobileMode) {
         frameSkip = (frameSkip + 1) % 2;
         if (frameSkip !== 0) {
@@ -170,7 +166,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       time += 0.022 * speedMult;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. NEON SINE WAVE (Zero shadowBlur on mobile/tablet to prevent CPU software fallback)
+      // 1. NEON SINE WAVE
       const waveCenterY = height * 0.48;
       const waves = mobileMode
         ? [
@@ -208,7 +204,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         ctx.restore();
       });
 
-      // 2. DIGITAL PIXEL STREAM (Fast non-blurred draw on mobile/tablet, full glow on desktop)
+      // 2. DIGITAL PIXEL STREAM
       for (let i = 0; i < pixels.length; i++) {
         const p = pixels[i];
         p.life += speedMult;
@@ -252,7 +248,6 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       animationFrameId = requestAnimationFrame(render);
     };
 
-    // Pause both Canvas and SVG animations when the Hero logo is scrolled out of view
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -278,7 +273,6 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     };
   }, []);
 
-  // On mobile/tablet, render 18 representative native particles (preserving the exact look & colors while halving DOM/JS load)
   const displayedParticles = isMobileOrTablet
     ? nativeParticles.filter((_, idx) => idx % 3 !== 2)
     : nativeParticles;
@@ -289,59 +283,58 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="relative mb-6 sm:mb-9 lg:mb-12 flex flex-col items-center select-none cursor-pointer"
+      className="relative isolate z-10 mb-1 sm:mb-4 lg:mb-6 flex flex-col items-center select-none cursor-pointer"
       style={isMobileOrTablet ? undefined : { perspective: 1100 }}
     >
       {/* ========================================================
-          AMBIENT GLOW (Static Zero-Blur Gradient on Mobile/Tablet, Breathing on Desktop)
+          AMBIENT GLOW (Breathing radial glow behind logo - Dark Mode only)
       ======================================================== */}
-      {isMobileOrTablet ? (
-        <div
-          className="absolute top-4 w-[320px] sm:w-[460px] h-[260px] sm:h-[350px] rounded-full pointer-events-none -z-10"
-          style={{
-            background: isLightMode
-              ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.16) 0%, rgba(161,140,209,0.10) 45%, transparent 75%)'
-              : 'radial-gradient(ellipse at center, rgba(0,242,254,0.26) 0%, rgba(161,140,209,0.16) 45%, transparent 75%)'
-          }}
-        />
-      ) : (
-        <>
-          <motion.div
-            animate={{
-              scale: [0.94, 1.08, 0.94],
-              opacity: isHovered ? [0.85, 1, 0.85] : [0.65, 0.88, 0.65]
-            }}
-            transition={{
-              duration: 5.2,
-              repeat: Infinity,
-              ease: 'easeInOut'
-            }}
-            className="absolute top-4 w-[340px] sm:w-[500px] lg:w-[620px] h-[280px] sm:h-[380px] lg:h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
+      {!isLightMode && (
+        isMobileOrTablet ? (
+          <div
+            className="absolute top-2 w-[320px] sm:w-[460px] h-[260px] sm:h-[350px] rounded-full pointer-events-none -z-10"
             style={{
-              background: isLightMode
-                ? 'radial-gradient(ellipse at center, rgba(6,182,212,0.18) 0%, rgba(161,140,209,0.12) 42%, rgba(255,154,68,0.1) 68%, transparent 82%)'
-                : 'radial-gradient(ellipse at center, rgba(0,242,254,0.32) 0%, rgba(161,140,209,0.22) 42%, rgba(255,154,68,0.18) 68%, transparent 82%)'
+              background:
+                'radial-gradient(ellipse at center, rgba(0,242,254,0.34) 0%, rgba(161,140,209,0.22) 45%, transparent 75%)'
             }}
           />
+        ) : (
+          <>
+            <motion.div
+              animate={{
+                scale: [0.94, 1.08, 0.94],
+                opacity: isHovered ? [0.85, 1, 0.85] : [0.68, 0.9, 0.68]
+              }}
+              transition={{
+                duration: 5.2,
+                repeat: Infinity,
+                ease: 'easeInOut'
+              }}
+              className="absolute top-2 w-[340px] sm:w-[500px] lg:w-[620px] h-[280px] sm:h-[380px] lg:h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(0,242,254,0.36) 0%, rgba(161,140,209,0.25) 42%, rgba(255,154,68,0.2) 68%, transparent 82%)'
+              }}
+            />
 
-          <motion.div
-            animate={{
-              scale: [1, 1.14, 1],
-              opacity: [0.55, 0.82, 0.55]
-            }}
-            transition={{
-              duration: 3.6,
-              repeat: Infinity,
-              ease: 'easeInOut'
-            }}
-            className="absolute top-12 w-[220px] sm:w-[280px] lg:w-[320px] h-[220px] sm:h-[280px] lg:h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
-            style={{
-              background: isLightMode
-                ? 'radial-gradient(circle, rgba(6,182,212,0.25) 0%, rgba(79,172,254,0.18) 45%, rgba(161,140,209,0.12) 70%, transparent 85%)'
-                : 'radial-gradient(circle, rgba(0,242,254,0.45) 0%, rgba(79,172,254,0.28) 45%, rgba(161,140,209,0.2) 70%, transparent 85%)'
-            }}
-          />
-        </>
+            <motion.div
+              animate={{
+                scale: [1, 1.14, 1],
+                opacity: [0.6, 0.88, 0.6]
+              }}
+              transition={{
+                duration: 3.6,
+                repeat: Infinity,
+                ease: 'easeInOut'
+              }}
+              className="absolute top-8 w-[220px] sm:w-[280px] lg:w-[320px] h-[220px] sm:h-[280px] lg:h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(0,242,254,0.48) 0%, rgba(79,172,254,0.32) 45%, rgba(161,140,209,0.22) 70%, transparent 85%)'
+              }}
+            />
+          </>
+        )
       )}
 
       {/* ========================================================
@@ -381,7 +374,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         className="relative flex flex-col items-center transition-shadow duration-300"
       >
         {/* Logo Presentation Container: Feather & Stream */}
-        <div className="relative w-48 sm:w-60 md:w-72" style={isMobileOrTablet ? undefined : { transformStyle: 'preserve-3d' }}>
+        <div className="relative w-48 sm:w-60 md:w-72">
           {/* 1. THE PEACOCK FEATHER: Root stem anchored at base (53% 99%) */}
           <motion.div
             animate={
@@ -409,46 +402,45 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               src={featherCleanSrc}
               alt="Piya Studio Peacock Feather Animation"
               className={`w-full h-auto object-contain transition-all duration-300 ${
-                isMobileOrTablet ? '' : 'animate-feather-glitch'
+                isMobileOrTablet || isLightMode ? '' : 'animate-feather-glitch'
               }`}
               style={{
                 transformOrigin: '53% 99%',
-                filter: isMobileOrTablet
-                  ? 'drop-shadow(0 0 12px rgba(6, 182, 212, 0.28))'
-                  : isHovered
-                    ? 'drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 0 45px rgba(0, 242, 254, 0.45)) brightness(1.1)'
-                    : 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.42)) drop-shadow(0 0 32px rgba(6, 182, 212, 0.28))'
+                filter: isLightMode
+                  ? 'none'
+                  : isMobileOrTablet
+                    ? 'drop-shadow(0 0 14px rgba(6, 182, 212, 0.35))'
+                    : isHovered
+                      ? 'drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 0 45px rgba(0, 242, 254, 0.45)) brightness(1.1)'
+                      : 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.42)) drop-shadow(0 0 32px rgba(6, 182, 212, 0.32))'
               }}
             />
           </motion.div>
 
-          {/* 2. THE ORIGINAL NATIVE LOGO PARTICLES (No heavy 3-pass SVG drop-shadow filter on mobile/tablet) */}
+          {/* 2. THE ORIGINAL NATIVE LOGO PARTICLES (Exact piyastudio.com wave & glitch animation) */}
           <svg
             viewBox="0 0 328 348"
             className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
             xmlns="http://www.w3.org/2000/svg"
+            style={
+              isMobileOrTablet || isLightMode
+                ? undefined
+                : {
+                    filter:
+                      'drop-shadow(0 0 1.5px rgba(255,255,255,0.55)) drop-shadow(-1.2px 0 0.5px rgba(6,182,212,0.65)) drop-shadow(1.2px 0 0.5px rgba(236,72,153,0.55))'
+                  }
+            }
           >
-            {!isMobileOrTablet && (
-              <defs>
-                <filter id="cyberGlitchGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feDropShadow dx="0" dy="0" stdDeviation="1.2" floodColor="#ffffff" floodOpacity="0.55" />
-                  <feDropShadow dx="-1.2" dy="0" stdDeviation="0.4" floodColor="#06b6d4" floodOpacity="0.65" />
-                  <feDropShadow dx="1.2" dy="0" stdDeviation="0.4" floodColor="#ec4899" floodOpacity="0.55" />
-                </filter>
-              </defs>
-            )}
-
             {isInView &&
               displayedParticles.map((p) => (
                 <motion.rect
-                  key={p.id}
+                  key={`${p.id}-${isMobileOrTablet ? 'm' : 'd'}`}
                   x={p.x}
                   y={p.y}
                   width={p.width}
                   height={p.height}
                   rx={p.rx}
                   fill={p.color}
-                  filter={isMobileOrTablet ? undefined : 'url(#cyberGlitchGlow)'}
                   initial={{ x: 0, y: 0, opacity: 0, scale: 0.9 }}
                   animate={
                     isMobileOrTablet
@@ -489,14 +481,17 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         </div>
 
         {/* 3. THE TEXT 'PIYA STUDIO ANIMATION' */}
-        <div className="relative z-10 mt-6 sm:mt-7 md:mt-8" style={isMobileOrTablet ? undefined : { transform: 'translateZ(20px)' }}>
+        <div
+          className="relative z-10 mt-3 sm:mt-5 md:mt-6"
+          style={isMobileOrTablet ? undefined : { transform: 'translateZ(20px)' }}
+        >
           <img
             src={textSrc}
             alt="piya studio animation"
-            className="w-48 sm:w-60 md:w-72 h-auto object-contain transition-all duration-300"
+            className="w-44 sm:w-56 md:w-68 h-auto object-contain transition-all duration-300"
             style={{
               filter: isLightMode
-                ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.12))'
+                ? 'none'
                 : isMobileOrTablet
                   ? 'drop-shadow(0 2px 10px rgba(0,0,0,0.75))'
                   : isHovered

@@ -748,6 +748,11 @@ const ALL_SUPPORTED_LANGS: Language[] = ['tr', 'zaz', 'ku', 'ckb', 'en', 'de'];
 function detectInitialLanguage(): Language {
   if (typeof window === 'undefined') return 'en';
   try {
+    const rawPath = window.location.pathname.toLowerCase();
+    if (rawPath.startsWith('/oyun') || rawPath.startsWith('/pir-u-pising')) {
+      return (localStorage.getItem('lang') as Language) || 'tr';
+    }
+
     // 1. Check if URL path already specifies a valid language (e.g. /de/, /tr/, /en/)
     const pathLang = window.location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
     if (pathLang && (ALL_SUPPORTED_LANGS as string[]).includes(pathLang)) {
@@ -767,7 +772,7 @@ function detectInitialLanguage(): Language {
     const detected = (supported.includes(browser) ? browser : 'en') as Language;
     localStorage.setItem('lang', detected);
     if (!window.location.pathname.startsWith('/' + detected)) {
-      window.history.replaceState(null, '', '/' + detected + '/');
+      window.history.replaceState(null, '', '/' + detected + window.location.search + window.location.hash);
     }
     return detected;
   } catch {
@@ -794,12 +799,12 @@ const gameSectionCopy: Record<Language, {
     badge: 'İnteraktif Çocuk Oyunu',
     title: 'Pir u Pısing — İnteraktif Masal Oyunu',
     subtitle: 'Zazakî (Zazaca) ve Türkçe altyazı destekli, sesli ve etkileşimli geleneksel tekerleme & masal oyunu.',
-    description: 'Nene (Pir) ve Kedi (Pısing) hikayesinde karakterlere dokunarak masalı adım adım ilerletin! Kedi sütünü döktüğünde kuyruğunu geri almak için çıktığı yolculukta ağaca, keçiye, çeşmeye, kızlara, terziye ve tavuğa yardım edin.',
+    description: 'Boncuğunu geri alması için kediye yardım etmemiz lazım!',
     tags: ['Zazakî & Türkçe', 'İnteraktif Masal', 'Sesli & Eğitici'],
     playBtn: 'Oyunu Başlat',
     fullscreenBtn: 'Tam Ekran Oyna',
     restartBtn: 'Baştan Başlat',
-    closeBtn: 'Oyunu Kapat',
+    closeBtn: 'Tam Ekrandan Çık',
     copyLinkBtn: 'Oyun Linkini Kopyala',
     linkCopiedMsg: 'Link Kopyalandı!',
     openDirectBtn: 'Direkt Oyun Sayfası',
@@ -809,7 +814,7 @@ const gameSectionCopy: Record<Language, {
     badge: 'Kayo İnteraktîf ê Domanan',
     title: 'Pir u Pısing — Kayo Sanıke',
     subtitle: 'Bi Zazakî û binê nuşteyê Tirkî, kayo vengîn û interaktîf ê sanıka kilame.',
-    description: 'Sanıka Pir u Pısing de karakteran ser o bıploğnê û hikayeye adım bi adım berdê vernî! Pısinge şıtê Пire rıjna; seba ke boça xo peyser bıgêro دار (dare), bıze, çeşme, keynekê, derzî û kergi rê ardim bıkerê.',
+    description: 'Seba ke muraya xu peyser bıgêro, ma gereke pısıngı rê ardim bıkerime!',
     tags: ['Zazakî & Tirkî', 'Sanıka İnteraktîfe', 'Vengîn & Perwerdeyî'],
     playBtn: 'Kay Bıkerê',
     fullscreenBtn: 'Ekranê Pêroyî',
@@ -824,7 +829,7 @@ const gameSectionCopy: Record<Language, {
     badge: 'Lîstika Zarokan a Înteraktîf',
     title: 'Pir u Pısing — Lîstika Çîrokê',
     subtitle: 'Bi Zazakî û binnivîsa Tirkî, lîstika çîrokê ya bi deng û înteraktîf.',
-    description: 'Di çîroka Pîrê û Pisîkê de li ser karakteran bitikînin û çîrokê gav bi gav pêş ve bibin! Di rêwîtiya pisîkê de alîkariya darê, bizinê, kaniyê, keçikan, terzî û mirîşkê bikin.',
+    description: 'Ji bo ku moriya xwe bi şûn ve bigire, divê em alîkariya pisîkê bikin!',
     tags: ['Zazakî & Tirkî', 'Çîroka Înteraktîf', 'Bi Deng & Fêrkar'],
     playBtn: 'Lîstikê Dest Pê Bike',
     fullscreenBtn: 'Dîmendera Tije',
@@ -839,7 +844,7 @@ const gameSectionCopy: Record<Language, {
     badge: 'یاریی منداڵانی کارلێککارانە',
     title: 'Pir u Pısing — یاریی چیرۆک',
     subtitle: 'بە زمانی زازاکی و ژێرنووسی تورکی، یارییەکی چیرۆکی دەنگدار و کارلێککارانە.',
-    description: 'لە چیرۆکی پیرێژن و پشیلەکەدا پەنجە بنێ بە کارەکتەرەکاندا و چیرۆکەکە هەنگاو بە هەنگاو ببە پێشەوە!',
+    description: 'دەبێت یارمەتیی پشیلەکە بدەین تا موروویەکەی وەربگرێتەوە!',
     tags: ['زازاکی و تورکی', 'چیرۆکی کارلێککارانە', 'دەنگدار و پەروەردەیی'],
     playBtn: 'دەستپێکردنی یاری',
     fullscreenBtn: 'شاشەی تەواو',
@@ -854,12 +859,12 @@ const gameSectionCopy: Record<Language, {
     badge: 'Interactive Kids Story Game',
     title: 'Pir u Pısing — Interactive Folktale Game',
     subtitle: 'Playable Zazaki cumulative folktale game with interactive characters, sound effects, and Turkish subtitles.',
-    description: 'Tap and guide the characters step by step through the classic tale of the Grandmother (Pir) and the Cat (Pısing)! Help the cat gather leaves, grass, water, a jug, a dress, and an egg to get its tail back.',
+    description: 'We need to help the cat get its bead back!',
     tags: ['Zazaki & Turkish', 'Interactive Folktale', 'Audio & Illustrated'],
     playBtn: 'Play Game',
     fullscreenBtn: 'Play Fullscreen',
     restartBtn: 'Restart',
-    closeBtn: 'Close Game',
+    closeBtn: 'Exit Fullscreen',
     copyLinkBtn: 'Copy Game Link',
     linkCopiedMsg: 'Link Copied!',
     openDirectBtn: 'Direct Game Page',
@@ -869,12 +874,12 @@ const gameSectionCopy: Record<Language, {
     badge: 'Interaktives Kinderspiel',
     title: 'Pir u Pısing — Interaktives Märchenspiel',
     subtitle: 'Spielbares Zazaki-Kettenmärchen mit interaktiven Figuren, Soundeffekten und türkischen Untertiteln.',
-    description: 'Tippe auf die Figuren und begleite die Großmutter (Pir) und die Katze (Pısing) Schritt für Schritt durch das traditionelle Märchen!',
+    description: 'Wir müssen der Katze helfen, ihre Perle zurückzubekommen!',
     tags: ['Zazaki & Türkisch', 'Interaktives Märchen', 'Mit Ton & Illustration'],
     playBtn: 'Spiel Starten',
     fullscreenBtn: 'Vollbild Spielen',
     restartBtn: 'Neu Starten',
-    closeBtn: 'Spiel Schließen',
+    closeBtn: 'Vollbild Beenden',
     copyLinkBtn: 'Spiel-Link Kopieren',
     linkCopiedMsg: 'Link Kopiert!',
     openDirectBtn: 'Direkte Spielseite',
@@ -896,7 +901,7 @@ export const App: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
-  const [gamePlaying, setGamePlaying] = useState(false);
+  const [gamePlaying, setGamePlaying] = useState(true);
   const [gameFullscreen, setGameFullscreen] = useState(false);
   const [gameReloadKey, setGameReloadKey] = useState(0);
   const [gameLinkCopied, setGameLinkCopied] = useState(false);
@@ -907,7 +912,7 @@ export const App: React.FC = () => {
 
   const copyGameLink = async () => {
     try {
-      const url = `${window.location.origin}/pir-u-pising/index.html`;
+      const url = `${window.location.origin}/pir-u-pising/`;
       await navigator.clipboard.writeText(url);
       setGameLinkCopied(true);
       setTimeout(() => setGameLinkCopied(false), 3000);
@@ -916,6 +921,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     try {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/oyun') || path.startsWith('/pir-u-pising')) {
+        window.location.replace('/pir-u-pising/index.html');
+        return;
+      }
       const params = new URLSearchParams(window.location.search);
       if (window.location.hash === '#game' || params.get('game') === '1' || params.get('play') === 'pir-u-pising') {
         setGamePlaying(true);
@@ -940,11 +950,13 @@ export const App: React.FC = () => {
   // Persist selected language to localStorage and sync URL path
   useEffect(() => {
     try {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/oyun') || path.startsWith('/pir-u-pising')) return;
       localStorage.setItem('lang', lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ckb' ? 'rtl' : 'ltr';
       if (!window.location.pathname.startsWith('/' + lang)) {
-        window.history.replaceState(null, '', '/' + lang + '/');
+        window.history.replaceState(null, '', '/' + lang + '/' + window.location.search + window.location.hash);
       }
     } catch {}
   }, [lang]);
@@ -1343,17 +1355,15 @@ export const App: React.FC = () => {
                     <ExternalLink size={14} />
                     <span>{gCopy.openDirectBtn}</span>
                   </a>
-                  {gamePlaying && (
-                    <button
-                      type="button"
-                      onClick={() => setGameReloadKey((k) => k + 1)}
-                      className="btn btn-ghost !py-1.5 !px-3 !text-xs"
-                      title={gCopy.restartBtn}
-                    >
-                      <RotateCcw size={14} />
-                      <span>{gCopy.restartBtn}</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setGameReloadKey((k) => k + 1)}
+                    className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                    title={gCopy.restartBtn}
+                  >
+                    <RotateCcw size={14} />
+                    <span>{gCopy.restartBtn}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -1365,25 +1375,15 @@ export const App: React.FC = () => {
                     <Maximize2 size={14} />
                     <span>{gCopy.fullscreenBtn}</span>
                   </button>
-                  {gamePlaying && (
-                    <button
-                      type="button"
-                      onClick={() => setGamePlaying(false)}
-                      className="btn btn-ghost !py-1.5 !px-3 !text-xs"
-                    >
-                      <X size={14} />
-                      <span>{gCopy.closeBtn}</span>
-                    </button>
-                  )}
                 </div>
               </div>
 
-              {/* 16:9 Interactive Stage */}
+              {/* 16:9 Interactive Stage — Directly displays the native illustrated Pir u Pısing canvas */}
               <div
-                className="relative w-full aspect-video bg-[#89CFF0] overflow-hidden"
+                className="relative w-full aspect-video bg-[#2b2433] overflow-hidden"
                 data-hide-feather-cursor="true"
               >
-                {gamePlaying && !gameFullscreen ? (
+                {!gameFullscreen && gamePlaying && (
                   <iframe
                     key={gameReloadKey}
                     src="/pir-u-pising/index.html"
@@ -1392,57 +1392,22 @@ export const App: React.FC = () => {
                     allow="autoplay; fullscreen"
                     allowFullScreen
                   />
-                ) : (
-                  <div className="relative w-full h-full flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden bg-gradient-to-b from-[#74b9ff] via-[#a8e6cf] to-[#56ab2f]">
-                    {/* Decorative Storybook Sun & Meadow Hills */}
-                    <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-amber-300/70 blur-xl pointer-events-none" />
-                    <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#2d6a1e]/90 via-[#48952a]/75 to-transparent pointer-events-none" />
-
-                    <div className="relative z-10 max-w-xl mx-auto flex flex-col items-center gap-4 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-white/60 dark:border-white/15 shadow-2xl">
-                      <img
-                        src="/pir-u-pising/title.png"
-                        alt="Pir u Pısing"
-                        className="h-16 sm:h-24 w-auto object-contain drop-shadow-sm dark:invert"
-                      />
-                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-                        {gCopy.description}
-                      </p>
-                      <div className="flex flex-wrap items-center justify-center gap-3 mt-1">
-                        <button
-                          type="button"
-                          onClick={() => setGamePlaying(true)}
-                          className="btn btn-primary !px-6 !py-3 !text-base shadow-lg"
-                        >
-                          <Play size={18} fill="currentColor" />
-                          <span>{gCopy.playBtn}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setGamePlaying(true);
-                            setGameFullscreen(true);
-                          }}
-                          className="btn btn-ghost !px-5 !py-3 !text-sm"
-                        >
-                          <Maximize2 size={16} />
-                          <span>{gCopy.fullscreenBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
                 )}
               </div>
 
-              {/* Footer tip bar */}
+              {/* Footer tip & story description bar */}
               <div
-                className={`px-5 py-3 text-xs font-medium flex items-center justify-between gap-2 flex-wrap ${
+                className={`px-5 py-3.5 text-xs flex flex-col gap-1.5 ${
                   isLight
                     ? 'bg-[#FAF8F5] text-slate-600 border-t border-[#E6E0D6]'
-                    : 'bg-[#0E1625] text-slate-400 border-t border-[#233047]'
+                    : 'bg-[#0E1625] text-slate-300 border-t border-[#233047]'
                 }`}
               >
-                <span>{gCopy.hint}</span>
-                <span className="font-mono text-[11px] opacity-80">HTML5 Canvas • 16:9 • Web Audio</span>
+                <p className="text-xs sm:text-sm leading-relaxed opacity-95">{gCopy.description}</p>
+                <div className="flex items-center justify-between gap-2 flex-wrap pt-1 opacity-80">
+                  <span className="font-medium">{gCopy.hint}</span>
+                  <span className="font-mono text-[11px]">HTML5 Canvas • 16:9 • Web Audio</span>
+                </div>
               </div>
             </div>
           </div>

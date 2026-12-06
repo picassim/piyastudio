@@ -8,6 +8,14 @@
     ],
     "rewrites": [
       {
+        "source": "/pir-u-pising{,/**}",
+        "destination": "/pir-u-pising/index.html"
+      },
+      {
+        "source": "/oyun{,/**}",
+        "destination": "/pir-u-pising/index.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

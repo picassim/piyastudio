@@ -36,11 +36,17 @@ export const FeatherCursor: React.FC = () => {
   const particlesRef = useRef<DotParticle[]>([]);
   const lastPosRef = useRef({ x: -100, y: -100 });
 
-  // Feather physics state (anchored at quill stem base)
+  // Feather physics state:
+  // Held from the bottom quill stem (transformOrigin: '53% 95%'), while the TOP TIP touches/clicks at (clientX, clientY).
+  // At rest angle (-18deg) around stem pivot (20px, 36px), the top tip sits at (16px, 2px) inside the 38x38 box.
+  const TIP_OFFSET_X = 16;
+  const TIP_OFFSET_Y = 2;
+  const BASE_POINTER_ANGLE = -18;
+
   const physicsRef = useRef({
-    angle: -3,           // Current rotation angle in degrees
-    angularVelocity: 0,  // Angular velocity
-    scale: 1,            // Current scale (hover / press)
+    angle: BASE_POINTER_ANGLE, // Current rotation angle in degrees (pivoting from bottom stem)
+    angularVelocity: 0,        // Angular velocity
+    scale: 1,                  // Current scale (hover / press)
     targetScale: 1,
     isHovering: false,
     isPressing: false,
@@ -83,7 +89,7 @@ export const FeatherCursor: React.FC = () => {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Desktop ONLY: Emit click particles from the feather's left contour
+    // Desktop ONLY: Emit click particles from the feather's top/left plume when tapping with the tip
     const emitFeatherClickParticles = (x: number, y: number, count: number) => {
       const rad = (physicsRef.current.angle * Math.PI) / 180;
       const cosA = Math.cos(rad);
@@ -91,8 +97,9 @@ export const FeatherCursor: React.FC = () => {
 
       for (let i = 0; i < count; i++) {
         const t = (i / Math.max(count - 1, 1)) * 0.9 + Math.random() * 0.1;
-        const localY = -(12 + t * 23);
-        const localX = -2.0 - Math.sin(t * Math.PI * 0.85) * 7.2 + (Math.random() - 0.5) * 2.5;
+        // Relative to the top tip at (x, y), the feather's left edge runs slightly down and left
+        const localY = 2 + t * 20;
+        const localX = -2.0 - Math.sin(t * Math.PI * 0.85) * 7.5 + (Math.random() - 0.5) * 2.5;
 
         const spawnX = x + (localX * cosA - localY * sinA);
         const spawnY = y + (localX * sinA + localY * cosA);
@@ -118,7 +125,7 @@ export const FeatherCursor: React.FC = () => {
       }
     };
 
-    // Desktop mouse movement handler: Very subtle, controlled sway left/right, no particles on move
+    // Desktop mouse movement handler: Follows cursor steadily without swaying left/right on movement
     const onMouseMove = (e: MouseEvent) => {
       if (isMobileOrTablet()) {
         cursorEl.style.opacity = '0';
@@ -128,17 +135,8 @@ export const FeatherCursor: React.FC = () => {
       const { clientX: x, clientY: y } = e;
 
       cursorEl.style.transition = 'opacity 0.2s ease-out';
-      cursorEl.style.transform = `translate3d(${x - 20}px, ${y - 36}px, 0px)`;
+      cursorEl.style.transform = `translate3d(${x - TIP_OFFSET_X}px, ${y - TIP_OFFSET_Y}px, 0px)`;
       cursorEl.style.opacity = '1';
-
-      if (lastPosRef.current.x >= 0) {
-        const dx = x - lastPosRef.current.x;
-        const dy = y - lastPosRef.current.y;
-
-        const horizontalImpulse = -dx * 0.085;
-        const verticalImpulse = (dy * 0.02) * (physicsRef.current.angle >= 0 ? 1 : -1);
-        physicsRef.current.angularVelocity += Math.max(-1.8, Math.min(1.8, horizontalImpulse + verticalImpulse));
-      }
 
       lastPosRef.current = { x, y };
 
@@ -157,7 +155,7 @@ export const FeatherCursor: React.FC = () => {
       }
     };
 
-    // Desktop click handler: Emits 16 particles from feather ONLY on desktop
+    // Desktop click handler: Tapping the tip gives a gentle click tap & particle burst
     const onMouseDown = (e: MouseEvent) => {
       if (isMobileOrTablet()) {
         cursorEl.style.opacity = '0';
@@ -165,7 +163,7 @@ export const FeatherCursor: React.FC = () => {
       }
 
       physicsRef.current.isPressing = true;
-      physicsRef.current.angularVelocity -= 1.6;
+      physicsRef.current.angularVelocity = -2.4;
 
       emitFeatherClickParticles(e.clientX, e.clientY, 16);
       if (animId === null) {
@@ -207,33 +205,28 @@ export const FeatherCursor: React.FC = () => {
         return;
       }
 
-      // 1. Update Desktop Feather Subtle Sway Physics
+      // 1. Update Desktop Feather Click Physics ONLY (completely steady while moving)
       const phys = physicsRef.current;
       phys.tick += 1;
 
-      const idleBreeze = Math.sin(phys.tick * 0.035) * 0.6;
-      const restAngle = -3 + idleBreeze;
+      const restAngle = BASE_POINTER_ANGLE + (phys.isPressing ? -6 : 0);
 
-      const springStiffness = 0.08;
-      const airDamping = 0.86;
+      const springStiffness = 0.14;
+      const airDamping = 0.78;
 
       const restoringForce = (restAngle - phys.angle) * springStiffness;
       phys.angularVelocity = (phys.angularVelocity + restoringForce) * airDamping;
       phys.angle += phys.angularVelocity;
 
-      if (phys.angle > 11) {
-        phys.angle = 11;
-        phys.angularVelocity *= -0.25;
-      } else if (phys.angle < -11) {
-        phys.angle = -11;
-        phys.angularVelocity *= -0.25;
+      if (Math.abs(restAngle - phys.angle) < 0.02 && Math.abs(phys.angularVelocity) < 0.02) {
+        phys.angle = restAngle;
+        phys.angularVelocity = 0;
       }
 
-      phys.targetScale = phys.isPressing ? 0.92 : phys.isHovering ? 1.08 : 1.0;
-      phys.scale += (phys.targetScale - phys.scale) * 0.2;
+      phys.targetScale = phys.isPressing ? 0.93 : 1.0;
+      phys.scale += (phys.targetScale - phys.scale) * 0.25;
 
-      const flexSkew = Math.max(-1.8, Math.min(1.8, phys.angularVelocity * 0.3));
-      featherInnerEl.style.transform = `rotate(${phys.angle.toFixed(2)}deg) skewX(${flexSkew.toFixed(2)}deg) scale(${phys.scale.toFixed(3)})`;
+      featherInnerEl.style.transform = `rotate(${phys.angle.toFixed(2)}deg) scale(${phys.scale.toFixed(3)})`;
 
       // 2. Render Desktop Click Particles ONLY when active
       const particles = particlesRef.current;
@@ -306,6 +299,33 @@ export const FeatherCursor: React.FC = () => {
 
   return (
     <>
+      {/* Hidden SVG Filter that creates an ultra-thin hairline contour around the feather cursor */}
+      <svg className="fixed w-0 h-0 pointer-events-none" aria-hidden="true">
+        <defs>
+          <filter id="piya-cursor-outline" x="-25%" y="-25%" width="150%" height="150%">
+            {/* 1. Ultra-thin white hairline contour (~0.45px) */}
+            <feMorphology in="SourceAlpha" operator="dilate" radius="0.45" result="whiteDilate" />
+            <feFlood floodColor="#FFFFFF" floodOpacity="0.88" result="whiteColor" />
+            <feComposite in="whiteColor" in2="whiteDilate" operator="in" result="whiteOutline" />
+
+            {/* 2. Micro dark hairline edge (~0.75px) for light surfaces */}
+            <feMorphology in="SourceAlpha" operator="dilate" radius="0.75" result="darkDilate" />
+            <feFlood floodColor="#0B1120" floodOpacity="0.55" result="darkColor" />
+            <feComposite in="darkColor" in2="darkDilate" operator="in" result="darkOutline" />
+
+            {/* 3. Soft subtle pointer shadow */}
+            <feDropShadow in="darkOutline" dx="0" dy="1.2" stdDeviation="1.2" floodColor="#000000" floodOpacity="0.32" result="dropShadow" />
+
+            <feMerge>
+              <feMergeNode in="dropShadow" />
+              <feMergeNode in="darkOutline" />
+              <feMergeNode in="whiteOutline" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
+
       {/* Particle Canvas (Desktop Only - Hidden on Mobile & Tablet) */}
       <canvas
         ref={canvasRef}
@@ -325,13 +345,17 @@ export const FeatherCursor: React.FC = () => {
           ref={featherInnerRef}
           className="relative will-change-transform"
           style={{
-            transformOrigin: '53% 98%'
+            // Pivot at the bottom stem/quill (as if holding the feather by its tail), while the top tip clicks
+            transformOrigin: '53% 95%'
           }}
         >
           <img
             src={featherCleanImg}
             alt="Piya Studio Feather Cursor"
-            className="w-[38px] h-[38px] object-contain drop-shadow-[0_2px_10px_rgba(0,242,254,0.7)] filter brightness-110"
+            className="w-[38px] h-[38px] object-contain"
+            style={{
+              filter: 'url(#piya-cursor-outline) brightness(1.06)'
+            }}
             draggable={false}
           />
         </div>

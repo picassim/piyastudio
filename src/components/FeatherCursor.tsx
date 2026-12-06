@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import featherCleanImg from '../assets/PiyaFeatherClean.png';
+import featherCleanImg from '../assets/PiyaFeatherClean.svg';
 
 interface DotParticle {
   x: number;
@@ -15,16 +15,18 @@ interface DotParticle {
   twinkleSpeed: number;
 }
 
-// Authentic Piya Studio logo particle colors (Orange, Emerald, Cyan, Sky, Violet/Purple)
+// Authentic Piya Studio v5 logo pixel square colors
 const DOT_COLORS = [
-  '#00f2fe', // Electric Cyan
-  '#38bdf8', // Sky Blue
-  '#10b981', // Emerald Mint
-  '#22c55e', // Vibrant Green
-  '#fbbf24', // Amber Gold
-  '#f97316', // Logo Orange
-  '#a855f7', // Logo Purple
-  '#c084fc'  // Soft Violet
+  '#FDA517', // Kare 10 - Golden Orange
+  '#03F4CF', // Kare 9  - Bright Mint Cyan
+  '#03B4FC', // Kare 8  - Sky Blue
+  '#36C345', // Kare 7  - Vibrant Green
+  '#FD8A07', // Kare 6  - Warm Orange
+  '#3C289A', // Kare 5  - Deep Indigo
+  '#03929D', // Kare 4  - Peacock Teal
+  '#FDA416', // Kare 3  - Amber Gold
+  '#037165', // Kare 2  - Deep Emerald
+  '#7D24BC'  // Kare 1  - Royal Purple
 ];
 
 export const FeatherCursor: React.FC = () => {
@@ -142,6 +144,10 @@ export const FeatherCursor: React.FC = () => {
 
       const target = e.target as HTMLElement | null;
       if (target) {
+        if (target.closest('iframe, [data-hide-feather-cursor]')) {
+          cursorEl.style.opacity = '0';
+          return;
+        }
         const isInteractive = target.closest('a, button, input, textarea, select, [role="button"], .cursor-pointer') !== null;
         physicsRef.current.isHovering = isInteractive;
       }

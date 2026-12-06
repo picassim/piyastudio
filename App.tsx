@@ -24,14 +24,21 @@ import {
   MonitorPlay,
   Sun,
   Moon,
-  Radio
+  Radio,
+  Gamepad2,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Link2,
+  Check
 } from 'lucide-react';
 
-import featherImg from './src/assets/PiyaFeather.png';
-import featherCleanImg from './src/assets/PiyaFeatherClean.png';
-import textWhiteImg from './src/assets/PiyaTextWhite.png';
-import textImg from './src/assets/PiyaText.png';
-import origLogoImg from './src/assets/PiyaLogo.png';
+import featherImg from './src/assets/PiyaFeather.svg';
+import featherCleanImg from './src/assets/PiyaFeatherClean.svg';
+import textWhiteImg from './src/assets/PiyaTextWhite.svg';
+import textImg from './src/assets/PiyaText.svg';
+import origLogoImg from './src/assets/PiyaLogo.svg';
+import origLogoDarkImg from './src/assets/PiyaLogoDark.svg';
 import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
 import { FeatherCursor } from './src/components/FeatherCursor';
 
@@ -147,38 +154,18 @@ const PomegranateIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-
   </svg>
 );
 
-// The EXACT 30 particles from the Piya Studio logo graphic with fluid wave motion & digital glitch parameters
+// The EXACT 10 rounded pixel squares from the new Piya Studio v5 vector logo (in viewBox 160 50 575 680)
 const LOGO_NATIVE_PARTICLES = [
-  { id: 1, x: 178, y: 6, width: 11, height: 10, color: "#ec9314", rx: 1.5, distanceX: -42, duration: 2.6, delay: 0, wave1: 2.1, wave2: 2.1, wave3: 2.4, glitchX: -2.5, stretch: 1.25 },
-  { id: 2, x: 165, y: 19, width: 18, height: 13, color: "#08ab35", rx: 1.5, distanceX: -46, duration: 2.8, delay: 0.15, wave1: 1.1, wave2: -0.8, wave3: -2.4, glitchX: 3.5, stretch: 1.25 },
-  { id: 3, x: 146, y: 22, width: 11, height: 10, color: "#15eada", rx: 1.5, distanceX: -50, duration: 3.0, delay: 0.28, wave1: -1.5, wave2: -3.1, wave3: 0, glitchX: -0.5, stretch: 1.25 },
-  { id: 4, x: 120, y: 27, width: 11, height: 9, color: "#37bef4", rx: 1.5, distanceX: -56, duration: 3.2, delay: 0.4, wave1: -1.9, wave2: -3.0, wave3: 2.4, glitchX: 3.5, stretch: 1.25 },
-  { id: 5, x: 140, y: 39, width: 14, height: 10, color: "#2ace51", rx: 1.5, distanceX: -52, duration: 2.7, delay: 0.52, wave1: 0.5, wave2: -0.7, wave3: -2.5, glitchX: -2.5, stretch: 1.25 },
-  { id: 6, x: 109, y: 47, width: 12, height: 10, color: "#0f9d46", rx: 1.5, distanceX: -60, duration: 2.9, delay: 0.65, wave1: 2.2, wave2: 2.2, wave3: 0.1, glitchX: 5.5, stretch: 1.25 },
-  { id: 7, x: 125, y: 57, width: 15, height: 10, color: "#50b5ff", rx: 1.5, distanceX: -56, duration: 3.1, delay: 0.78, wave1: 0.7, wave2: 3.4, wave3: 2.4, glitchX: -2.5, stretch: 1.25 },
-  { id: 8, x: 88, y: 58, width: 12, height: 9, color: "#7154ed", rx: 1.5, distanceX: -64, duration: 3.3, delay: 0.9, wave1: -1.8, wave2: 2.1, wave3: -2.5, glitchX: 3.5, stretch: 1.25 },
-  { id: 9, x: 48, y: 74, width: 12, height: 10, color: "#14a342", rx: 1.5, distanceX: -74, duration: 2.8, delay: 1.05, wave1: -1.7, wave2: -0.8, wave3: 0.1, glitchX: -0.5, stretch: 1.25 },
-  { id: 10, x: 72, y: 79, width: 12, height: 9, color: "#ec9314", rx: 1.5, distanceX: -68, duration: 3.0, delay: 1.18, wave1: 0.9, wave2: -3.1, wave3: 2.3, glitchX: 3.5, stretch: 1.25 },
-  { id: 11, x: 91, y: 79, width: 17, height: 9, color: "#1d8d4c", rx: 1.5, distanceX: -64, duration: 3.2, delay: 1.3, wave1: 2.2, wave2: -3.0, wave3: -2.5, glitchX: -2.5, stretch: 1.25 },
-  { id: 12, x: 77, y: 97, width: 61, height: 9, color: "#187094", rx: 3.5, distanceX: -68, duration: 3.4, delay: 1.42, wave1: 0.2, wave2: -0.7, wave3: 0.2, glitchX: 5.5, stretch: 1.35 },
-  { id: 13, x: 50, y: 98, width: 11, height: 10, color: "#03cfa4", rx: 1.5, distanceX: -74, duration: 2.7, delay: 1.55, wave1: -2.0, wave2: 2.2, wave3: 2.3, glitchX: -2.5, stretch: 1.25 },
-  { id: 14, x: 25, y: 106, width: 12, height: 9, color: "#5d42b4", rx: 1.5, distanceX: -80, duration: 2.9, delay: 1.68, wave1: -1.3, wave2: 3.4, wave3: -2.5, glitchX: 3.5, stretch: 1.25 },
-  { id: 15, x: 76, y: 111, width: 12, height: 10, color: "#ec9314", rx: 1.5, distanceX: -68, duration: 3.1, delay: 1.8, wave1: 1.3, wave2: 2.0, wave3: 0.2, glitchX: -0.5, stretch: 1.25 },
-  { id: 16, x: 91, y: 115, width: 17, height: 10, color: "#8721b6", rx: 1.5, distanceX: -64, duration: 3.3, delay: 1.92, wave1: 2.0, wave2: -0.9, wave3: 2.3, glitchX: 3.5, stretch: 1.25 },
-  { id: 17, x: 39, y: 117, width: 13, height: 10, color: "#842b76", rx: 1.5, distanceX: -76, duration: 2.8, delay: 2.05, wave1: -0.2, wave2: -3.1, wave3: -2.5, glitchX: -2.5, stretch: 1.25 },
-  { id: 18, x: 58, y: 125, width: 12, height: 11, color: "#9721b5", rx: 1.5, distanceX: -72, duration: 3.0, delay: 2.18, wave1: -2.2, wave2: -3.0, wave3: 0.3, glitchX: 5.5, stretch: 1.25 },
-  { id: 19, x: 78, y: 137, width: 26, height: 7, color: "#187094", rx: 3.5, distanceX: -68, duration: 3.2, delay: 0.2, wave1: -0.9, wave2: -0.6, wave3: 2.3, glitchX: -2.5, stretch: 1.35 },
-  { id: 20, x: 61, y: 138, width: 12, height: 9, color: "#862586", rx: 1.5, distanceX: -72, duration: 3.4, delay: 0.42, wave1: 1.7, wave2: 2.2, wave3: -2.6, glitchX: 3.5, stretch: 1.25 },
-  { id: 21, x: 63, y: 156, width: 23, height: 7, color: "#08a265", rx: 3.5, distanceX: -70, duration: 2.7, delay: 0.62, wave1: 1.8, wave2: 3.4, wave3: 0.3, glitchX: -0.5, stretch: 1.35 },
-  { id: 22, x: 24, y: 163, width: 12, height: 10, color: "#ec9314", rx: 1.5, distanceX: -80, duration: 2.9, delay: 0.82, wave1: -0.7, wave2: 2.0, wave3: 2.2, glitchX: 3.5, stretch: 1.25 },
-  { id: 23, x: 38, y: 167, width: 12, height: 9, color: "#78257a", rx: 1.5, distanceX: -76, duration: 3.1, delay: 1.02, wave1: -2.2, wave2: -0.9, wave3: -2.6, glitchX: -2.5, stretch: 1.25 },
-  { id: 24, x: 52, y: 176, width: 11, height: 9, color: "#9e6720", rx: 1.5, distanceX: -74, duration: 3.3, delay: 1.22, wave1: -0.5, wave2: -3.1, wave3: 0.4, glitchX: 5.5, stretch: 1.25 },
-  { id: 25, x: 68, y: 176, width: 56, height: 9, color: "#06547f", rx: 3.5, distanceX: -70, duration: 3.5, delay: 1.42, wave1: 1.9, wave2: -3.0, wave3: 2.2, glitchX: -2.5, stretch: 1.35 },
-  { id: 26, x: 95, y: 192, width: 16, height: 12, color: "#049c4b", rx: 1.5, distanceX: -62, duration: 2.8, delay: 1.62, wave1: 1.5, wave2: -0.5, wave3: -2.6, glitchX: 3.5, stretch: 1.25 },
-  { id: 27, x: 61, y: 202, width: 11, height: 10, color: "#592668", rx: 1.5, distanceX: -70, duration: 3.0, delay: 1.82, wave1: -1.1, wave2: 2.3, wave3: 0.4, glitchX: -0.5, stretch: 1.25 },
-  { id: 28, x: 22, y: 203, width: 12, height: 9, color: "#712373", rx: 1.5, distanceX: -82, duration: 3.3, delay: 2.02, wave1: -2.1, wave2: 3.4, wave3: 2.2, glitchX: 3.5, stretch: 1.25 },
-  { id: 29, x: 88, y: 210, width: 10, height: 9, color: "#7b247c", rx: 1.5, distanceX: -64, duration: 2.8, delay: 2.22, wave1: 0, wave2: 1.9, wave3: -2.6, glitchX: -2.5, stretch: 1.25 },
-  { id: 30, x: 102, y: 211, width: 16, height: 8, color: "#871cac", rx: 1.5, distanceX: -60, duration: 3.0, delay: 0.32, wave1: 2.1, wave2: -1.0, wave3: 0.5, glitchX: 5.5, stretch: 1.25 }
+  { id: 10, x: 472.905, y: 119.705, width: 30.59, height: 30.59, color: "#FDA517", rx: 5.8, distanceX: -74, duration: 2.7, delay: 0, wave1: 3.6, wave2: 3.4, wave3: -3.2, glitchX: -4.2, stretch: 1.18 },
+  { id: 9,  x: 373.905, y: 119.705, width: 30.59, height: 30.59, color: "#03F4CF", rx: 5.8, distanceX: -88, duration: 2.9, delay: 0.22, wave1: -2.8, wave2: -5.2, wave3: 2.2, glitchX: 5.5, stretch: 1.18 },
+  { id: 8,  x: 324.405, y: 169.305, width: 30.59, height: 30.59, color: "#03B4FC", rx: 5.8, distanceX: -96, duration: 3.1, delay: 0.44, wave1: -3.4, wave2: 4.5, wave3: 4.0, glitchX: -3.8, stretch: 1.18 },
+  { id: 7,  x: 250.205, y: 194.005, width: 30.59, height: 30.59, color: "#36C345", rx: 5.8, distanceX: -112, duration: 2.8, delay: 0.66, wave1: 3.8, wave2: -2.5, wave3: -4.2, glitchX: 6.2, stretch: 1.18 },
+  { id: 6,  x: 274.905, y: 268.205, width: 30.59, height: 30.59, color: "#FD8A07", rx: 5.8, distanceX: -102, duration: 3.0, delay: 0.88, wave1: 2.2, wave2: -5.4, wave3: 3.8, glitchX: -4.5, stretch: 1.18 },
+  { id: 5,  x: 177.74,  y: 270.04,  width: 26.92, height: 26.92, color: "#3C289A", rx: 5.8, distanceX: -124, duration: 3.2, delay: 1.1, wave1: -3.6, wave2: 3.8, wave3: -4.0, glitchX: 5.2, stretch: 1.18 },
+  { id: 4,  x: 225.405, y: 317.705, width: 30.59, height: 30.59, color: "#03929D", rx: 5.8, distanceX: -116, duration: 2.9, delay: 1.32, wave1: 3.2, wave2: 5.2, wave3: -3.5, glitchX: -4.0, stretch: 1.18 },
+  { id: 3,  x: 202.54,  y: 393.84,  width: 26.92, height: 26.92, color: "#FDA416", rx: 5.8, distanceX: -120, duration: 3.1, delay: 1.54, wave1: -2.4, wave2: -4.8, wave3: 3.6, glitchX: 5.8, stretch: 1.18 },
+  { id: 2,  x: 349.205, y: 392.005, width: 30.59, height: 30.59, color: "#037165", rx: 5.8, distanceX: -92, duration: 2.8, delay: 1.76, wave1: 3.5, wave2: -3.2, wave3: -4.0, glitchX: -3.6, stretch: 1.18 },
+  { id: 1,  x: 274.905, y: 416.705, width: 30.59, height: 30.59, color: "#7D24BC", rx: 5.8, distanceX: -106, duration: 3.0, delay: 1.98, wave1: -3.0, wave2: 4.2, wave3: 3.2, glitchX: 5.4, stretch: 1.18 }
 ];
 
 // --- Types ---
@@ -788,6 +775,113 @@ function detectInitialLanguage(): Language {
   }
 }
 
+const gameSectionCopy: Record<Language, {
+  badge: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  tags: string[];
+  playBtn: string;
+  fullscreenBtn: string;
+  restartBtn: string;
+  closeBtn: string;
+  copyLinkBtn: string;
+  linkCopiedMsg: string;
+  openDirectBtn: string;
+  hint: string;
+}> = {
+  tr: {
+    badge: 'İnteraktif Çocuk Oyunu',
+    title: 'Pir u Pısing — İnteraktif Masal Oyunu',
+    subtitle: 'Zazakî (Zazaca) ve Türkçe altyazı destekli, sesli ve etkileşimli geleneksel tekerleme & masal oyunu.',
+    description: 'Nene (Pir) ve Kedi (Pısing) hikayesinde karakterlere dokunarak masalı adım adım ilerletin! Kedi sütünü döktüğünde kuyruğunu geri almak için çıktığı yolculukta ağaca, keçiye, çeşmeye, kızlara, terziye ve tavuğa yardım edin.',
+    tags: ['Zazakî & Türkçe', 'İnteraktif Masal', 'Sesli & Eğitici'],
+    playBtn: 'Oyunu Başlat',
+    fullscreenBtn: 'Tam Ekran Oyna',
+    restartBtn: 'Baştan Başlat',
+    closeBtn: 'Oyunu Kapat',
+    copyLinkBtn: 'Oyun Linkini Kopyala',
+    linkCopiedMsg: 'Link Kopyalandı!',
+    openDirectBtn: 'Direkt Oyun Sayfası',
+    hint: 'İpucu: Oyun içinde sağ üstteki "TR" butonuyla Türkçe altyazıyı açıp kapatabilirsiniz.'
+  },
+  zaz: {
+    badge: 'Kayo İnteraktîf ê Domanan',
+    title: 'Pir u Pısing — Kayo Sanıke',
+    subtitle: 'Bi Zazakî û binê nuşteyê Tirkî, kayo vengîn û interaktîf ê sanıka kilame.',
+    description: 'Sanıka Pir u Pısing de karakteran ser o bıploğnê û hikayeye adım bi adım berdê vernî! Pısinge şıtê Пire rıjna; seba ke boça xo peyser bıgêro دار (dare), bıze, çeşme, keynekê, derzî û kergi rê ardim bıkerê.',
+    tags: ['Zazakî & Tirkî', 'Sanıka İnteraktîfe', 'Vengîn & Perwerdeyî'],
+    playBtn: 'Kay Bıkerê',
+    fullscreenBtn: 'Ekranê Pêroyî',
+    restartBtn: 'Newe ra Dest Pêkerê',
+    closeBtn: 'Kay Bıqefelnê',
+    copyLinkBtn: 'Lînkê Kayî Kopya Bıkerê',
+    linkCopiedMsg: 'Lînk Kopya Bi!',
+    openDirectBtn: 'Rîpela Kayî Akerê',
+    hint: 'İpucu: Mîyanê kayî de goşeya rastî ya corêne de bi gojaga "TR" şıma şenê binê nuşteyê Tirkî akerê.'
+  },
+  ku: {
+    badge: 'Lîstika Zarokan a Înteraktîf',
+    title: 'Pir u Pısing — Lîstika Çîrokê',
+    subtitle: 'Bi Zazakî û binnivîsa Tirkî, lîstika çîrokê ya bi deng û înteraktîf.',
+    description: 'Di çîroka Pîrê û Pisîkê de li ser karakteran bitikînin û çîrokê gav bi gav pêş ve bibin! Di rêwîtiya pisîkê de alîkariya darê, bizinê, kaniyê, keçikan, terzî û mirîşkê bikin.',
+    tags: ['Zazakî & Tirkî', 'Çîroka Înteraktîf', 'Bi Deng & Fêrkar'],
+    playBtn: 'Lîstikê Dest Pê Bike',
+    fullscreenBtn: 'Dîmendera Tije',
+    restartBtn: 'Ji Nû Ve',
+    closeBtn: 'Lîstikê Bigire',
+    copyLinkBtn: 'Lînka Lîstikê Kopî Bike',
+    linkCopiedMsg: 'Lînk Hat Kopîkirin!',
+    openDirectBtn: 'Rûpela Lîstikê',
+    hint: 'Agahî: Di nav lîstikê de bi bişkoka "TR" ya li jorê rastê hûn dikarin binnivîsa Tirkî vekin.'
+  },
+  ckb: {
+    badge: 'یاریی منداڵانی کارلێککارانە',
+    title: 'Pir u Pısing — یاریی چیرۆک',
+    subtitle: 'بە زمانی زازاکی و ژێرنووسی تورکی، یارییەکی چیرۆکی دەنگدار و کارلێککارانە.',
+    description: 'لە چیرۆکی پیرێژن و پشیلەکەدا پەنجە بنێ بە کارەکتەرەکاندا و چیرۆکەکە هەنگاو بە هەنگاو ببە پێشەوە!',
+    tags: ['زازاکی و تورکی', 'چیرۆکی کارلێککارانە', 'دەنگدار و پەروەردەیی'],
+    playBtn: 'دەستپێکردنی یاری',
+    fullscreenBtn: 'شاشەی تەواو',
+    restartBtn: 'لە سەرەتاوە',
+    closeBtn: 'داخستنی یاری',
+    copyLinkBtn: 'کۆپیکردنی بەستەری یاری',
+    linkCopiedMsg: 'بەستەر کۆپی کرا!',
+    openDirectBtn: 'پەڕەی ڕاستەوخۆی یاری',
+    hint: 'تێبینی: لە ناو یارییەکەدا بە دوگمەی "TR" لە سەرەوەی لای ڕاست دەتوانیت ژێرنووسی تورکی چالاک بکەیت.'
+  },
+  en: {
+    badge: 'Interactive Kids Story Game',
+    title: 'Pir u Pısing — Interactive Folktale Game',
+    subtitle: 'Playable Zazaki cumulative folktale game with interactive characters, sound effects, and Turkish subtitles.',
+    description: 'Tap and guide the characters step by step through the classic tale of the Grandmother (Pir) and the Cat (Pısing)! Help the cat gather leaves, grass, water, a jug, a dress, and an egg to get its tail back.',
+    tags: ['Zazaki & Turkish', 'Interactive Folktale', 'Audio & Illustrated'],
+    playBtn: 'Play Game',
+    fullscreenBtn: 'Play Fullscreen',
+    restartBtn: 'Restart',
+    closeBtn: 'Close Game',
+    copyLinkBtn: 'Copy Game Link',
+    linkCopiedMsg: 'Link Copied!',
+    openDirectBtn: 'Direct Game Page',
+    hint: 'Tip: Toggle Turkish subtitles anytime inside the game using the "TR" button in the top-right corner.'
+  },
+  de: {
+    badge: 'Interaktives Kinderspiel',
+    title: 'Pir u Pısing — Interaktives Märchenspiel',
+    subtitle: 'Spielbares Zazaki-Kettenmärchen mit interaktiven Figuren, Soundeffekten und türkischen Untertiteln.',
+    description: 'Tippe auf die Figuren und begleite die Großmutter (Pir) und die Katze (Pısing) Schritt für Schritt durch das traditionelle Märchen!',
+    tags: ['Zazaki & Türkisch', 'Interaktives Märchen', 'Mit Ton & Illustration'],
+    playBtn: 'Spiel Starten',
+    fullscreenBtn: 'Vollbild Spielen',
+    restartBtn: 'Neu Starten',
+    closeBtn: 'Spiel Schließen',
+    copyLinkBtn: 'Spiel-Link Kopieren',
+    linkCopiedMsg: 'Link Kopiert!',
+    openDirectBtn: 'Direkte Spielseite',
+    hint: 'Tipp: Mit der Schaltfläche „TR“ oben rechts im Spiel kannst du türkische Untertitel ein- und ausschalten.'
+  }
+};
+
 export const App: React.FC = () => {
   const [lang, setLang] = useState<Language>(detectInitialLanguage);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -802,10 +896,35 @@ export const App: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [activePreview, setActivePreview] = useState<string | null>(null);
+  const [gamePlaying, setGamePlaying] = useState(false);
+  const [gameFullscreen, setGameFullscreen] = useState(false);
+  const [gameReloadKey, setGameReloadKey] = useState(0);
+  const [gameLinkCopied, setGameLinkCopied] = useState(false);
   const [formSent, setFormSent] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
+
+  const copyGameLink = async () => {
+    try {
+      const url = `${window.location.origin}/pir-u-pising/index.html`;
+      await navigator.clipboard.writeText(url);
+      setGameLinkCopied(true);
+      setTimeout(() => setGameLinkCopied(false), 3000);
+    } catch {}
+  };
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (window.location.hash === '#game' || params.get('game') === '1' || params.get('play') === 'pir-u-pising') {
+        setGamePlaying(true);
+        setTimeout(() => {
+          document.getElementById('game')?.scrollIntoView({ behavior: 'smooth' });
+        }, 150);
+      }
+    } catch {}
+  }, []);
 
   const isLight = theme === 'light';
   const toggleTheme = () => {
@@ -831,11 +950,12 @@ export const App: React.FC = () => {
   }, [lang]);
 
   const t = translations[lang];
+  const gCopy = gameSectionCopy[lang] || gameSectionCopy.tr;
   const currentLang = languages.find((l) => l.code === lang) ?? languages[0];
-  const origLogoSrc = origLogoImg || '/PiyaLogo.png';
-  const featherSrc = featherImg || '/PiyaFeather.png';
-  const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.png';
-  const textSrc = isLight ? (textImg || '/PiyaText.png') : (textWhiteImg || textImg || '/PiyaTextWhite.png');
+  const origLogoSrc = isLight ? (origLogoImg || '/PiyaLogo.svg') : (origLogoDarkImg || '/PiyaLogoDark.svg');
+  const featherSrc = featherImg || '/PiyaFeather.svg';
+  const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.svg';
+  const textSrc = isLight ? (textImg || '/PiyaText.svg') : (textWhiteImg || textImg || '/PiyaTextWhite.svg');
 
   // Apply theme tokens (see index.css) to the root element
   useEffect(() => {
@@ -1166,6 +1286,169 @@ export const App: React.FC = () => {
         </section>
 
         {/* =========================================================
+            INTERACTIVE KIDS GAME: PIR U PISING
+        ========================================================= */}
+        <section id="game" className="tight-top">
+          <div className="wrap">
+            <div className="sec-head">
+              <span className="eyebrow">{gCopy.badge}</span>
+              <h2>{gCopy.title}</h2>
+              <p className="lead">{gCopy.subtitle}</p>
+            </div>
+
+            <div
+              className={`rounded-3xl border overflow-hidden transition-all shadow-xl ${
+                isLight
+                  ? 'bg-white border-[#E6E0D6]'
+                  : 'bg-[#131C2E] border-[#233047]'
+              }`}
+            >
+              {/* Top control bar */}
+              <div
+                className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b ${
+                  isLight
+                    ? 'bg-[#FAF8F5] border-[#E6E0D6]'
+                    : 'bg-[#0E1625] border-[#233047]'
+                }`}
+              >
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="inline-flex items-center gap-2 font-bold text-sm text-[var(--orange)]">
+                    <Gamepad2 size={18} />
+                    <span>Pir u Pısing</span>
+                  </span>
+                  <div className="tags">
+                    {gCopy.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={copyGameLink}
+                    className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                    title={gCopy.copyLinkBtn}
+                  >
+                    {gameLinkCopied ? <Check size={14} className="text-emerald-500" /> : <Link2 size={14} />}
+                    <span>{gameLinkCopied ? gCopy.linkCopiedMsg : gCopy.copyLinkBtn}</span>
+                  </button>
+                  <a
+                    href="/pir-u-pising/index.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                    title={gCopy.openDirectBtn}
+                  >
+                    <ExternalLink size={14} />
+                    <span>{gCopy.openDirectBtn}</span>
+                  </a>
+                  {gamePlaying && (
+                    <button
+                      type="button"
+                      onClick={() => setGameReloadKey((k) => k + 1)}
+                      className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                      title={gCopy.restartBtn}
+                    >
+                      <RotateCcw size={14} />
+                      <span>{gCopy.restartBtn}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGamePlaying(true);
+                      setGameFullscreen(true);
+                    }}
+                    className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                  >
+                    <Maximize2 size={14} />
+                    <span>{gCopy.fullscreenBtn}</span>
+                  </button>
+                  {gamePlaying && (
+                    <button
+                      type="button"
+                      onClick={() => setGamePlaying(false)}
+                      className="btn btn-ghost !py-1.5 !px-3 !text-xs"
+                    >
+                      <X size={14} />
+                      <span>{gCopy.closeBtn}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* 16:9 Interactive Stage */}
+              <div
+                className="relative w-full aspect-video bg-[#89CFF0] overflow-hidden"
+                data-hide-feather-cursor="true"
+              >
+                {gamePlaying && !gameFullscreen ? (
+                  <iframe
+                    key={gameReloadKey}
+                    src="/pir-u-pising/index.html"
+                    title="Pir u Pısing — İnteraktif Masal Oyunu"
+                    className="w-full h-full border-0 block"
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="relative w-full h-full flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden bg-gradient-to-b from-[#74b9ff] via-[#a8e6cf] to-[#56ab2f]">
+                    {/* Decorative Storybook Sun & Meadow Hills */}
+                    <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-amber-300/70 blur-xl pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#2d6a1e]/90 via-[#48952a]/75 to-transparent pointer-events-none" />
+
+                    <div className="relative z-10 max-w-xl mx-auto flex flex-col items-center gap-4 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-white/60 dark:border-white/15 shadow-2xl">
+                      <img
+                        src="/pir-u-pising/title.png"
+                        alt="Pir u Pısing"
+                        className="h-16 sm:h-24 w-auto object-contain drop-shadow-sm dark:invert"
+                      />
+                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                        {gCopy.description}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3 mt-1">
+                        <button
+                          type="button"
+                          onClick={() => setGamePlaying(true)}
+                          className="btn btn-primary !px-6 !py-3 !text-base shadow-lg"
+                        >
+                          <Play size={18} fill="currentColor" />
+                          <span>{gCopy.playBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGamePlaying(true);
+                            setGameFullscreen(true);
+                          }}
+                          className="btn btn-ghost !px-5 !py-3 !text-sm"
+                        >
+                          <Maximize2 size={16} />
+                          <span>{gCopy.fullscreenBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer tip bar */}
+              <div
+                className={`px-5 py-3 text-xs font-medium flex items-center justify-between gap-2 flex-wrap ${
+                  isLight
+                    ? 'bg-[#FAF8F5] text-slate-600 border-t border-[#E6E0D6]'
+                    : 'bg-[#0E1625] text-slate-400 border-t border-[#233047]'
+                }`}
+              >
+                <span>{gCopy.hint}</span>
+                <span className="font-mono text-[11px] opacity-80">HTML5 Canvas • 16:9 • Web Audio</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
             SERVICES
         ========================================================= */}
         <section id="services" className="tight-top">
@@ -1282,7 +1565,7 @@ export const App: React.FC = () => {
                     name="message"
                     rows={5}
                     required
-                    placeholder={t.contact.formMessagePlaceholder}
+                    placeholder={t.contact.formMessage}
                     value={formState.message}
                     onChange={(e) => setFormState(prev => ({ ...prev, message: e.target.value }))}
                   />
@@ -1305,6 +1588,57 @@ export const App: React.FC = () => {
           </div>
         </section>
       </main>
+
+      {/* =========================================================
+          FULLSCREEN GAME MODAL (PIR U PISING)
+      ========================================================= */}
+      <AnimatePresence>
+        {gameFullscreen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col items-center justify-center p-2 sm:p-6"
+            data-hide-feather-cursor="true"
+          >
+            <div className="w-full max-w-6xl flex items-center justify-between gap-3 mb-2.5 px-2 text-white">
+              <div className="flex items-center gap-2.5">
+                <Gamepad2 size={20} className="text-amber-400" />
+                <span className="font-bold text-base sm:text-lg">Pir u Pısing</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGameReloadKey((k) => k + 1)}
+                  className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <RotateCcw size={14} />
+                  <span>{gCopy.restartBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGameFullscreen(false)}
+                  className="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                >
+                  <Minimize2 size={14} />
+                  <span>{gCopy.closeBtn}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="relative w-full max-w-6xl aspect-video rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+              <iframe
+                key={gameReloadKey}
+                src="/pir-u-pising/index.html"
+                title="Pir u Pısing — Tam Ekran Oyun"
+                className="w-full h-full border-0 block"
+                allow="autoplay; fullscreen"
+                allowFullScreen
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* =========================================================
           INTERACTIVE CHANNEL PREVIEW MODAL

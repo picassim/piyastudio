@@ -273,9 +273,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     };
   }, []);
 
-  const displayedParticles = isMobileOrTablet
-    ? nativeParticles.filter((_, idx) => idx % 3 !== 2)
-    : nativeParticles;
+  const displayedParticles = nativeParticles;
 
   return (
     <div
@@ -375,7 +373,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       >
         {/* Logo Presentation Container: Feather & Stream */}
         <div className="relative w-48 sm:w-60 md:w-72">
-          {/* 1. THE PEACOCK FEATHER: Root stem anchored at base (53% 99%) */}
+          {/* 1. THE PEACOCK FEATHER: Root stem anchored at base (58% 98%) */}
           <motion.div
             animate={
               !isInView
@@ -394,7 +392,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               ease: 'easeInOut'
             }}
             style={{
-              transformOrigin: '53% 99%'
+              transformOrigin: '58% 98%'
             }}
             className="relative w-full h-auto"
           >
@@ -405,21 +403,19 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
                 isMobileOrTablet || isLightMode ? '' : 'animate-feather-glitch'
               }`}
               style={{
-                transformOrigin: '53% 99%',
+                transformOrigin: '58% 98%',
                 filter: isLightMode
                   ? 'none'
-                  : isMobileOrTablet
-                    ? 'drop-shadow(0 0 14px rgba(6, 182, 212, 0.35))'
-                    : isHovered
-                      ? 'drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 0 45px rgba(0, 242, 254, 0.45)) brightness(1.1)'
-                      : 'drop-shadow(0 0 16px rgba(255, 255, 255, 0.42)) drop-shadow(0 0 32px rgba(6, 182, 212, 0.32))'
+                  : isHovered
+                    ? 'drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65)) brightness(1.06)'
+                    : 'drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55))'
               }}
             />
           </motion.div>
 
-          {/* 2. THE ORIGINAL NATIVE LOGO PARTICLES (Exact piyastudio.com wave & glitch animation) */}
+          {/* 2. THE 10 NATIVE V5 LOGO PIXEL SQUARES */}
           <svg
-            viewBox="0 0 328 348"
+            viewBox="160 50 575 680"
             className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
             xmlns="http://www.w3.org/2000/svg"
             style={

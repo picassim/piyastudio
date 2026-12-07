@@ -284,55 +284,30 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       className="relative isolate z-10 mb-1 sm:mb-4 lg:mb-6 flex flex-col items-center select-none cursor-pointer"
       style={isMobileOrTablet ? undefined : { perspective: 1100 }}
     >
-      {/* ========================================================
-          AMBIENT GLOW (Breathing radial glow behind logo - Dark Mode only)
-      ======================================================== */}
+      {/* Crisp SVG silhouette rim filter for Dark Mode — cleanly separates dark navy barbs & stem on #000000 without any background blob */}
       {!isLightMode && (
-        isMobileOrTablet ? (
-          <div
-            className="absolute top-2 w-[320px] sm:w-[460px] h-[260px] sm:h-[350px] rounded-full pointer-events-none -z-10"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(0,242,254,0.34) 0%, rgba(161,140,209,0.22) 45%, transparent 75%)'
-            }}
-          />
-        ) : (
-          <>
-            <motion.div
-              animate={{
-                scale: [0.94, 1.08, 0.94],
-                opacity: isHovered ? [0.85, 1, 0.85] : [0.68, 0.9, 0.68]
-              }}
-              transition={{
-                duration: 5.2,
-                repeat: Infinity,
-                ease: 'easeInOut'
-              }}
-              className="absolute top-2 w-[340px] sm:w-[500px] lg:w-[620px] h-[280px] sm:h-[380px] lg:h-[480px] rounded-full pointer-events-none blur-3xl -z-10"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(0,242,254,0.36) 0%, rgba(161,140,209,0.25) 42%, rgba(255,154,68,0.2) 68%, transparent 82%)'
-              }}
-            />
+        <svg className="fixed w-0 h-0 pointer-events-none" aria-hidden="true">
+          <defs>
+            <filter id="piya-hero-feather-rim" x="-15%" y="-15%" width="130%" height="130%">
+              {/* 1. Crisp thin ice-white outline hugging exact feather & stem edges */}
+              <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="thinEdge" />
+              <feFlood floodColor="#E6F7FF" floodOpacity="0.88" result="edgeColor" />
+              <feComposite in="edgeColor" in2="thinEdge" operator="in" result="crispRim" />
 
-            <motion.div
-              animate={{
-                scale: [1, 1.14, 1],
-                opacity: [0.6, 0.88, 0.6]
-              }}
-              transition={{
-                duration: 3.6,
-                repeat: Infinity,
-                ease: 'easeInOut'
-              }}
-              className="absolute top-8 w-[220px] sm:w-[280px] lg:w-[320px] h-[220px] sm:h-[280px] lg:h-[320px] rounded-full pointer-events-none blur-2xl -z-10"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(0,242,254,0.48) 0%, rgba(79,172,254,0.32) 45%, rgba(161,140,209,0.22) 70%, transparent 85%)'
-              }}
-            />
-          </>
-        )
+              {/* 2. Tight subtle turquoise sheen strictly following feather shape */}
+              <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="outerEdge" />
+              <feGaussianBlur in="outerEdge" stdDeviation="3.5" result="softBlur" />
+              <feFlood floodColor="#22D3EE" floodOpacity="0.42" result="sheenColor" />
+              <feComposite in="sheenColor" in2="softBlur" operator="in" result="softSheen" />
+
+              <feMerge>
+                <feMergeNode in="softSheen" />
+                <feMergeNode in="crispRim" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
       )}
 
       {/* ========================================================
@@ -405,10 +380,10 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
               style={{
                 transformOrigin: '58% 98%',
                 filter: isLightMode
-                  ? 'none'
+                  ? 'drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14))'
                   : isHovered
-                    ? 'drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65)) brightness(1.06)'
-                    : 'drop-shadow(0 8px 20px rgba(0, 0, 0, 0.55))'
+                    ? 'url(#piya-hero-feather-rim) brightness(1.12) saturate(1.1)'
+                    : 'url(#piya-hero-feather-rim) brightness(1.08) saturate(1.06)'
               }}
             />
           </motion.div>
@@ -487,12 +462,8 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
             className="w-44 sm:w-56 md:w-68 h-auto object-contain transition-all duration-300"
             style={{
               filter: isLightMode
-                ? 'none'
-                : isMobileOrTablet
-                  ? 'drop-shadow(0 2px 10px rgba(0,0,0,0.75))'
-                  : isHovered
-                    ? 'drop-shadow(0 0 24px rgba(255,255,255,0.5)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
-                    : 'drop-shadow(0 0 18px rgba(255,255,255,0.32)) drop-shadow(0 4px 16px rgba(0,0,0,0.9))'
+                ? 'drop-shadow(0 2px 8px rgba(15, 23, 42, 0.08))'
+                : 'none'
             }}
           />
         </div>

@@ -964,7 +964,7 @@ export const App: React.FC = () => {
   const t = translations[lang];
   const gCopy = gameSectionCopy[lang] || gameSectionCopy.tr;
   const currentLang = languages.find((l) => l.code === lang) ?? languages[0];
-  const origLogoSrc = isLight ? (origLogoImg || '/PiyaLogo.svg') : (origLogoDarkImg || '/PiyaLogoDark.svg');
+  const origLogoSrc = origLogoImg || '/PiyaLogo.svg';
   const featherSrc = featherImg || '/PiyaFeather.svg';
   const featherCleanSrc = featherCleanImg || '/PiyaFeatherClean.svg';
   const textSrc = isLight ? (textImg || '/PiyaText.svg') : (textWhiteImg || textImg || '/PiyaTextWhite.svg');
@@ -1050,10 +1050,8 @@ export const App: React.FC = () => {
       <header className={`site-head ${scrolled ? 'scrolled' : ''}`}>
         <div className="wrap head-row justify-between">
           <a href="#" className="brand" aria-label="Piya Studio">
-            <img src={featherSrc} alt="" width={40} height={42} />
-            <span>
-              <span className="brand-name">piya <span>studio</span></span>
-            </span>
+            <img src={featherSrc} alt="" className="brand-icon" width={38} height={40} />
+            <img src={textSrc} alt="Piya Studio" className="brand-wordmark" height={22} />
           </a>
 
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -1062,7 +1060,7 @@ export const App: React.FC = () => {
               className={`hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border backdrop-blur-md transition-colors ${
                 isLight
                   ? 'bg-white/90 border-slate-200/90 shadow-sm'
-                  : 'bg-[#111827]/85 border-white/10 shadow-lg'
+                  : 'bg-[#06070B]/92 border-white/10 shadow-lg'
               }`}
               role="group"
               aria-label="Language"
@@ -1109,7 +1107,7 @@ export const App: React.FC = () => {
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition-all ${
                   isLight
                     ? 'bg-white/90 border-slate-200/90 text-slate-800 shadow-sm'
-                    : 'bg-[#111827]/85 border-white/10 text-white shadow-lg'
+                    : 'bg-[#06070B]/92 border-white/10 text-white shadow-lg'
                 }`}
               >
                 <Globe
@@ -1139,7 +1137,7 @@ export const App: React.FC = () => {
                     className={`absolute right-0 top-[calc(100%+8px)] z-50 min-w-[168px] p-1.5 rounded-2xl border backdrop-blur-xl flex flex-col gap-1 ${
                       isLight
                         ? 'bg-white/95 border-slate-200 shadow-xl'
-                        : 'bg-[#0f172a]/95 border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.55)]'
+                        : 'bg-[#040509]/96 border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.55)]'
                     }`}
                   >
                     {languages.map((l) => {
@@ -1193,7 +1191,7 @@ export const App: React.FC = () => {
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border shrink-0 transition-all backdrop-blur-md ${
                 isLight
                   ? 'bg-white/90 border-slate-200/90 text-cyan-600 hover:bg-slate-100 shadow-sm'
-                  : 'bg-[#111827]/85 border-white/10 text-cyan-400 hover:bg-white/10 shadow-lg'
+                  : 'bg-[#06070B]/92 border-white/10 text-cyan-400 hover:bg-white/10 shadow-lg'
               }`}
             >
               {isLight ? <Moon size={17} /> : <Sun size={17} />}
@@ -1228,79 +1226,13 @@ export const App: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="hero-stats">
-              {t.stats.map((st, idx) => (
-                <div className={`hero-stat ${idx === 3 ? 'hero-stat-hybrid' : ''}`} key={idx}>
-                  <b>{st.number}</b>
-                  <span>{st.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            FEATURED CONTENT: YOUTUBE ANIMATION CHANNELS
-        ========================================================= */}
-        <section id="content">
-          <div className="wrap">
-            <div className="sec-head">
-              <span className="eyebrow">{t.contentSection.badge}</span>
-              <h2>{t.contentSection.title}</h2>
-              <p className="lead">{t.contentSection.subtitle}</p>
-            </div>
-            <div className="channels">
-              {channels.map(ch => (
-                <article className="ch" key={ch.id}>
-                  <button
-                    type="button"
-                    className="ch-thumb"
-                    onClick={() => setActivePreview(ch.id)}
-                    title={`${ch.videoTitle} – ${t.contentSection.previewButton}`}
-                  >
-                    <img
-                      src={`https://img.youtube.com/vi/${ch.videoId}/maxresdefault.jpg`}
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        if (!target.src.includes('hqdefault.jpg')) {
-                          target.src = `https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`;
-                        }
-                      }}
-                      alt={`${ch.name} - ${ch.videoTitle}`}
-                      loading="lazy"
-                    />
-                    <span className="play">
-                      <YoutubeIcon className="w-5 h-5 text-red-500" />
-                      <span>{ch.videoTitle}</span>
-                    </span>
-                  </button>
-                  <div className="ch-body">
-                    <div className="ch-top">
-                      <div>
-                        <h3>{ch.name}</h3>
-                        <span className="handle">{ch.handle}</span>
-                      </div>
-                      <span className="reach">{ch.subscribers}</span>
-                    </div>
-                    <div className="tags">
-                      {ch.tags.map(tag => <span key={tag}>{tag}</span>)}
-                    </div>
-                    <p>{ch.desc[lang] || ch.desc.tr}</p>
-                    <a className="btn btn-ghost" href={ch.url} target="_blank" rel="noopener noreferrer">
-                      <YoutubeIcon className="w-5 h-5 text-red-500" />
-                      {t.contentSection.watchButton}
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
           </div>
         </section>
 
         {/* =========================================================
             INTERACTIVE KIDS GAME: PIR U PISING
         ========================================================= */}
-        <section id="game" className="tight-top">
+        <section id="game">
           <div className="wrap">
             <div className="sec-head">
               <span className="eyebrow">{gCopy.badge}</span>
@@ -1312,7 +1244,7 @@ export const App: React.FC = () => {
               className={`rounded-3xl border overflow-hidden transition-all shadow-xl ${
                 isLight
                   ? 'bg-white border-[#E6E0D6]'
-                  : 'bg-[#131C2E] border-[#233047]'
+                  : 'bg-[#07080D] border-[#151B28]'
               }`}
             >
               {/* Top control bar */}
@@ -1320,7 +1252,7 @@ export const App: React.FC = () => {
                 className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b ${
                   isLight
                     ? 'bg-[#FAF8F5] border-[#E6E0D6]'
-                    : 'bg-[#0E1625] border-[#233047]'
+                    : 'bg-[#040509] border-[#151B28]'
                 }`}
               >
                 <div className="flex items-center gap-3 flex-wrap">
@@ -1400,7 +1332,7 @@ export const App: React.FC = () => {
                 className={`px-5 py-3.5 text-xs flex flex-col gap-1.5 ${
                   isLight
                     ? 'bg-[#FAF8F5] text-slate-600 border-t border-[#E6E0D6]'
-                    : 'bg-[#0E1625] text-slate-300 border-t border-[#233047]'
+                    : 'bg-[#040509] text-slate-300 border-t border-[#151B28]'
                 }`}
               >
                 <p className="text-xs sm:text-sm leading-relaxed opacity-95">{gCopy.description}</p>
@@ -1409,6 +1341,64 @@ export const App: React.FC = () => {
                   <span className="font-mono text-[11px]">HTML5 Canvas • 16:9 • Web Audio</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            FEATURED CONTENT: YOUTUBE ANIMATION CHANNELS
+        ========================================================= */}
+        <section id="content" className="tight-top">
+          <div className="wrap">
+            <div className="sec-head">
+              <span className="eyebrow">{t.contentSection.badge}</span>
+              <h2>{t.contentSection.title}</h2>
+              <p className="lead">{t.contentSection.subtitle}</p>
+            </div>
+            <div className="channels">
+              {channels.map(ch => (
+                <article className="ch" key={ch.id}>
+                  <button
+                    type="button"
+                    className="ch-thumb"
+                    onClick={() => setActivePreview(ch.id)}
+                    title={`${ch.videoTitle} – ${t.contentSection.previewButton}`}
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${ch.videoId}/maxresdefault.jpg`}
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (!target.src.includes('hqdefault.jpg')) {
+                          target.src = `https://img.youtube.com/vi/${ch.videoId}/hqdefault.jpg`;
+                        }
+                      }}
+                      alt={`${ch.name} - ${ch.videoTitle}`}
+                      loading="lazy"
+                    />
+                    <span className="play">
+                      <YoutubeIcon className="w-5 h-5 text-red-500" />
+                      <span>{ch.videoTitle}</span>
+                    </span>
+                  </button>
+                  <div className="ch-body">
+                    <div className="ch-top">
+                      <div>
+                        <h3>{ch.name}</h3>
+                        <span className="handle">{ch.handle}</span>
+                      </div>
+                      <span className="reach">{ch.subscribers}</span>
+                    </div>
+                    <div className="tags">
+                      {ch.tags.map(tag => <span key={tag}>{tag}</span>)}
+                    </div>
+                    <p>{ch.desc[lang] || ch.desc.tr}</p>
+                    <a className="btn btn-ghost" href={ch.url} target="_blank" rel="noopener noreferrer">
+                      <YoutubeIcon className="w-5 h-5 text-red-500" />
+                      {t.contentSection.watchButton}
+                    </a>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -1623,7 +1613,7 @@ export const App: React.FC = () => {
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
               className={`border rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl overflow-hidden transition-colors ${
-                isLight ? 'bg-white border-slate-200 text-slate-900 shadow-2xl' : 'bg-[#0b101c] border-white/20 text-white shadow-2xl'
+                isLight ? 'bg-white border-slate-200 text-slate-900 shadow-2xl' : 'bg-[#040509] border-white/20 text-white shadow-2xl'
               }`}
             >
               <button 
@@ -1684,9 +1674,9 @@ export const App: React.FC = () => {
         <div className="wrap">
           <div className="foot-row">
             <a href="#" className="brand" aria-label="Piya Studio">
-              <img src={featherSrc} alt="" width={40} height={42} />
+              <img src={featherSrc} alt="" className="brand-icon" width={38} height={40} />
               <span>
-                <span className="brand-name">piya <span>studio</span></span>
+                <img src={textSrc} alt="Piya Studio" className="brand-wordmark" height={22} />
                 <span className="brand-sub foot-tag">{t.footer.tagline}</span>
               </span>
             </a>

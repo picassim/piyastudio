@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { PiyaLiquidLogo } from './PiyaLiquidLogo';
 
 export interface NativeParticle {
   id: number;
@@ -20,10 +21,11 @@ export interface NativeParticle {
 }
 
 interface HeroCinematicLogoProps {
-  featherCleanSrc: string;
+  featherCleanSrc?: string;
   textSrc: string;
-  nativeParticles: NativeParticle[];
+  nativeParticles?: NativeParticle[];
   isLightMode?: boolean;
+  onOpenScreensaver?: () => void;
 }
 
 interface DigitalPixel {
@@ -44,10 +46,9 @@ interface DigitalPixel {
 const PIXEL_PALETTE = ['#00f2fe', '#ff9a44', '#a18cd1', '#f59e0b'];
 
 export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
-  featherCleanSrc,
   textSrc,
-  nativeParticles,
-  isLightMode = false
+  isLightMode = false,
+  onOpenScreensaver,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -86,7 +87,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     mouseY.set(0);
   };
 
-  // High-performance Canvas for Digital Pixel Stream + Neon Sine Wave (exact piyastudio.com behavior)
+  // Ambient Neon Sine Wave + Subtle Distant Dust Canvas behind the dynamic liquid feather
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -116,28 +117,27 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     window.addEventListener('resize', handleResize);
 
     const pixels: DigitalPixel[] = [];
-    const count = mobileMode ? 6 : 14;
+    const count = mobileMode ? 5 : 11;
 
     const createPixel = (initialScatter = false): DigitalPixel => {
-      const spawnX = width * 0.44 + (Math.random() * (width * 0.22) - width * 0.12);
-      const spawnY = height * 0.28 + Math.random() * (height * 0.48);
-
-      const maxLife = 90 + Math.random() * 100;
+      const spawnX = width * 0.42 + (Math.random() * (width * 0.18) - width * 0.10);
+      const spawnY = height * 0.28 + Math.random() * (height * 0.46);
+      const maxLife = 95 + Math.random() * 105;
       const initialLife = initialScatter ? Math.random() * maxLife : 0;
 
       return {
-        x: initialScatter ? spawnX - Math.random() * (width * 0.35) : spawnX,
-        y: initialScatter ? spawnY - Math.random() * (height * 0.25) : spawnY,
-        size: mobileMode ? 2.2 + Math.random() * 2.5 : 2.5 + Math.random() * 3.5,
-        vx: -(0.45 + Math.random() * 0.75),
-        vy: -(0.15 + Math.random() * 0.35),
+        x: initialScatter ? spawnX - Math.random() * (width * 0.36) : spawnX,
+        y: initialScatter ? spawnY - Math.random() * (height * 0.22) : spawnY,
+        size: mobileMode ? 2.0 + Math.random() * 2.2 : 2.2 + Math.random() * 3.0,
+        vx: -(0.45 + Math.random() * 0.72),
+        vy: -(0.12 + Math.random() * 0.28),
         color: PIXEL_PALETTE[Math.floor(Math.random() * PIXEL_PALETTE.length)],
         alpha: 0,
-        maxAlpha: mobileMode ? 0.28 + Math.random() * 0.32 : 0.32 + Math.random() * 0.38,
+        maxAlpha: mobileMode ? 0.22 + Math.random() * 0.25 : 0.26 + Math.random() * 0.30,
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.03,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
         life: initialLife,
-        maxLife
+        maxLife,
       };
     };
 
@@ -166,17 +166,16 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
       time += 0.022 * speedMult;
       ctx.clearRect(0, 0, width, height);
 
-      // 1. NEON SINE WAVE
       const waveCenterY = height * 0.48;
       const waves = mobileMode
         ? [
-            { color: '#00f2fe', alpha: 0.3, freq: 0.014, speed: 1.1, amp: 10, lineWidth: 1.3 },
-            { color: '#a18cd1', alpha: 0.22, freq: 0.02, speed: -0.9, amp: 13, lineWidth: 1.0 }
+            { color: '#00f2fe', alpha: 0.26, freq: 0.014, speed: 1.1, amp: 10, lineWidth: 1.3 },
+            { color: '#a18cd1', alpha: 0.2, freq: 0.02, speed: -0.9, amp: 13, lineWidth: 1.0 },
           ]
         : [
-            { color: '#00f2fe', alpha: 0.35, freq: 0.012, speed: 1.1, amp: 14, lineWidth: 1.6 },
-            { color: '#a18cd1', alpha: 0.28, freq: 0.018, speed: -0.9, amp: 18, lineWidth: 1.2 },
-            { color: '#ff9a44', alpha: 0.22, freq: 0.009, speed: 1.4, amp: 11, lineWidth: 1.0 }
+            { color: '#00f2fe', alpha: 0.32, freq: 0.012, speed: 1.1, amp: 14, lineWidth: 1.5 },
+            { color: '#a18cd1', alpha: 0.24, freq: 0.018, speed: -0.9, amp: 17, lineWidth: 1.15 },
+            { color: '#ff9a44', alpha: 0.2, freq: 0.009, speed: 1.4, amp: 11, lineWidth: 1.0 },
           ];
 
       const stepX = mobileMode ? 12 : 6;
@@ -194,17 +193,13 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         for (let x = 0; x <= width; x += stepX) {
           const edgeFade = Math.sin((x / width) * Math.PI);
           const y = waveCenterY + Math.sin(x * w.freq + time * w.speed) * w.amp * edgeFade;
-          if (x === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
         ctx.stroke();
         ctx.restore();
       });
 
-      // 2. DIGITAL PIXEL STREAM
       for (let i = 0; i < pixels.length; i++) {
         const p = pixels[i];
         p.life += speedMult;
@@ -212,11 +207,10 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         p.y += p.vy * speedMult;
 
         const progress = p.life / p.maxLife;
-        if (progress < 0.2) {
-          p.alpha = (progress / 0.2) * p.maxAlpha;
-        } else {
-          p.alpha = (1 - (progress - 0.2) / 0.8) * p.maxAlpha;
-        }
+        p.alpha =
+          progress < 0.2
+            ? (progress / 0.2) * p.maxAlpha
+            : (1 - (progress - 0.2) / 0.8) * p.maxAlpha;
 
         if (mobileMode) {
           ctx.globalAlpha = Math.max(0, p.alpha);
@@ -231,12 +225,7 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
           ctx.fillStyle = p.color;
           ctx.shadowBlur = 8;
           ctx.shadowColor = p.color;
-
           ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.globalAlpha = Math.max(0, p.alpha * 0.7);
-          ctx.fillRect(-p.size / 4, -p.size / 4, p.size / 2, p.size / 2);
           ctx.restore();
         }
 
@@ -273,46 +262,18 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
     };
   }, []);
 
-  const displayedParticles = nativeParticles;
-
   return (
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={onOpenScreensaver}
+      title={onOpenScreensaver ? 'Piya Studio Ekran Koruyucu' : undefined}
       className="relative isolate z-10 mb-1 sm:mb-4 lg:mb-6 flex flex-col items-center select-none cursor-pointer"
       style={isMobileOrTablet ? undefined : { perspective: 1100 }}
     >
-      {/* Crisp SVG silhouette rim filter for Dark Mode — cleanly separates dark navy barbs & stem on #000000 without any background blob */}
-      {!isLightMode && (
-        <svg className="fixed w-0 h-0 pointer-events-none" aria-hidden="true">
-          <defs>
-            <filter id="piya-hero-feather-rim" x="-15%" y="-15%" width="130%" height="130%">
-              {/* 1. Crisp thin ice-white outline hugging exact feather & stem edges */}
-              <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="thinEdge" />
-              <feFlood floodColor="#E6F7FF" floodOpacity="0.88" result="edgeColor" />
-              <feComposite in="edgeColor" in2="thinEdge" operator="in" result="crispRim" />
-
-              {/* 2. Tight subtle turquoise sheen strictly following feather shape */}
-              <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="outerEdge" />
-              <feGaussianBlur in="outerEdge" stdDeviation="3.5" result="softBlur" />
-              <feFlood floodColor="#22D3EE" floodOpacity="0.42" result="sheenColor" />
-              <feComposite in="sheenColor" in2="softBlur" operator="in" result="softSheen" />
-
-              <feMerge>
-                <feMergeNode in="softSheen" />
-                <feMergeNode in="crispRim" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-        </svg>
-      )}
-
-      {/* ========================================================
-          CANVAS: DIGITAL PIXEL STREAM & NEON SINE SOUND WAVE
-      ======================================================== */}
+      {/* Ambient Neon Sine Wave & Subtle Distant Pixels */}
       <div className="absolute inset-0 -top-8 flex items-center justify-center pointer-events-none -z-10 overflow-visible">
         <canvas
           ref={canvasRef}
@@ -320,19 +281,17 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
         />
       </div>
 
-      {/* ========================================================
-          3D FLOATING & INTERACTIVE TILT CONTAINER
-      ======================================================== */}
+      {/* 3D Floating & Interactive Tilt Container */}
       <motion.div
         animate={
           isInView
-            ? { y: isMobileOrTablet ? [-4, 4, -4] : [-7, 7, -7] }
+            ? { y: isMobileOrTablet ? [-4, 4, -4] : [-6, 6, -6] }
             : undefined
         }
         transition={{
           duration: 5.6,
           repeat: Infinity,
-          ease: 'easeInOut'
+          ease: 'easeInOut',
         }}
         style={
           isMobileOrTablet
@@ -341,129 +300,41 @@ export const HeroCinematicLogo: React.FC<HeroCinematicLogoProps> = ({
                 rotateX,
                 rotateY,
                 scale,
-                transformStyle: 'preserve-3d'
+                transformStyle: 'preserve-3d',
               }
         }
         className="relative flex flex-col items-center transition-shadow duration-300"
       >
-        {/* Logo Presentation Container: Feather & Stream */}
-        <div className="relative w-48 sm:w-60 md:w-72">
-          {/* 1. THE PEACOCK FEATHER: Root stem anchored at base (58% 98%) */}
-          <motion.div
-            animate={
-              !isInView
-                ? undefined
-                : isMobileOrTablet
-                  ? { rotate: [-1.2, 1.2, -1.2] }
-                  : {
-                      rotate: [-1.8, 1.8, -1.8],
-                      skewX: [-1.1, 1.1, -1.1],
-                      scaleY: [1, 1.01, 1]
-                    }
-            }
-            transition={{
-              duration: 4.8,
-              repeat: Infinity,
-              ease: 'easeInOut'
-            }}
+        {/* LIVE LIQUID-METABALL PEACOCK FEATHER + ELASTIC RECOIL + PIXEL STREAM */}
+        <div className="relative w-56 sm:w-72 md:w-80">
+          <PiyaLiquidLogo
+            variant="feather"
+            isLightMode={isLightMode}
+            boosted={isHovered}
+            className="w-full h-auto block"
             style={{
-              transformOrigin: '58% 98%'
+              filter: isLightMode
+                ? 'drop-shadow(0 8px 20px rgba(15, 23, 42, 0.14))'
+                : isHovered
+                  ? 'drop-shadow(0 0 18px rgba(6, 233, 198, 0.34)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65))'
+                  : 'drop-shadow(0 0 12px rgba(56, 189, 248, 0.24)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55))',
             }}
-            className="relative w-full h-auto"
-          >
-            <img
-              src={featherCleanSrc}
-              alt="Piya Studio Peacock Feather Animation"
-              className={`w-full h-auto object-contain transition-all duration-300 ${
-                isMobileOrTablet || isLightMode ? '' : 'animate-feather-glitch'
-              }`}
-              style={{
-                transformOrigin: '58% 98%',
-                filter: isLightMode
-                  ? 'drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14))'
-                  : isHovered
-                    ? 'url(#piya-hero-feather-rim) brightness(1.12) saturate(1.1)'
-                    : 'url(#piya-hero-feather-rim) brightness(1.08) saturate(1.06)'
-              }}
-            />
-          </motion.div>
-
-          {/* 2. THE 10 NATIVE V5 LOGO PIXEL SQUARES */}
-          <svg
-            viewBox="160 50 575 680"
-            className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
-            xmlns="http://www.w3.org/2000/svg"
-            style={
-              isMobileOrTablet || isLightMode
-                ? undefined
-                : {
-                    filter:
-                      'drop-shadow(0 0 1.5px rgba(255,255,255,0.55)) drop-shadow(-1.2px 0 0.5px rgba(6,182,212,0.65)) drop-shadow(1.2px 0 0.5px rgba(236,72,153,0.55))'
-                  }
-            }
-          >
-            {isInView &&
-              displayedParticles.map((p) => (
-                <motion.rect
-                  key={`${p.id}-${isMobileOrTablet ? 'm' : 'd'}`}
-                  x={p.x}
-                  y={p.y}
-                  width={p.width}
-                  height={p.height}
-                  rx={p.rx}
-                  fill={p.color}
-                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.9 }}
-                  animate={
-                    isMobileOrTablet
-                      ? {
-                          x: [0, p.distanceX * 0.45, p.distanceX],
-                          y: [0, p.wave1, 0],
-                          opacity: [0.75, 1, 0],
-                          scaleX: [1, p.stretch, 0],
-                          scaleY: [1, 0.85, 0]
-                        }
-                      : {
-                          x: [
-                            0,
-                            p.distanceX * 0.2,
-                            p.distanceX * 0.45 + p.glitchX,
-                            p.distanceX * 0.72,
-                            p.distanceX * 0.88,
-                            p.distanceX
-                          ],
-                          y: [0, p.wave1, p.wave2, p.wave3, p.wave1 * 0.6, 0],
-                          opacity: [0.7, 1, 0.9, 0.55, 0.2, 0],
-                          scaleX: [1, p.stretch, 0.75, 0.42, 0.15, 0],
-                          scaleY: [1, 0.92, 0.8, 0.52, 0.22, 0]
-                        }
-                  }
-                  transition={{
-                    duration: isMobileOrTablet ? p.duration * 1.15 : p.duration,
-                    repeat: Infinity,
-                    delay: p.delay,
-                    ease: 'easeInOut'
-                  }}
-                  style={{
-                    transformOrigin: `${p.x + p.width / 2}px ${p.y + p.height / 2}px`
-                  }}
-                />
-              ))}
-          </svg>
+          />
         </div>
 
-        {/* 3. THE TEXT 'PIYA STUDIO ANIMATION' */}
+        {/* OFFICIAL WORDMARK WITH 3D PARALLAX DEPTH */}
         <div
-          className="relative z-10 mt-3 sm:mt-5 md:mt-6"
+          className="relative z-10 mt-2 sm:mt-4 md:mt-5"
           style={isMobileOrTablet ? undefined : { transform: 'translateZ(20px)' }}
         >
           <img
             src={textSrc}
-            alt="piya studio animation"
+            alt="piya studio"
             className="w-44 sm:w-56 md:w-68 h-auto object-contain transition-all duration-300"
             style={{
               filter: isLightMode
                 ? 'drop-shadow(0 2px 8px rgba(15, 23, 42, 0.08))'
-                : 'none'
+                : 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5))',
             }}
           />
         </div>

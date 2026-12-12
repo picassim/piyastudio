@@ -30,7 +30,8 @@ import {
   Minimize2,
   RotateCcw,
   Link2,
-  Check
+  Check,
+  Snowflake
 } from 'lucide-react';
 
 import featherImg from './src/assets/PiyaFeather.svg';
@@ -40,6 +41,8 @@ import textImg from './src/assets/PiyaText.svg';
 import origLogoImg from './src/assets/PiyaLogo.svg';
 import origLogoDarkImg from './src/assets/PiyaLogoDark.svg';
 import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
+import { PiyaLiquidLogo } from './src/components/PiyaLiquidLogo';
+import { PiyaScreensaverModal } from './src/components/PiyaScreensaverModal';
 import { FeatherCursor } from './src/components/FeatherCursor';
 
 // Custom YouTube SVG
@@ -937,6 +940,9 @@ export const App: React.FC = () => {
   }, []);
 
   const isLight = theme === 'light';
+  const [screensaverOpen, setScreensaverOpen] = useState(false);
+  const [screensaverMode, setScreensaverMode] = useState<'winter' | 'logo'>('winter');
+  const [storyArtMode, setStoryArtMode] = useState<'winter' | 'logo'>('winter');
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
@@ -1182,6 +1188,24 @@ export const App: React.FC = () => {
               </AnimatePresence>
             </div>
 
+            {/* Ambient Screensaver Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setScreensaverMode('winter');
+                setScreensaverOpen(true);
+              }}
+              aria-label="Piya Studio Ekran Koruyucu"
+              title="Kış Ekran Koruyucu"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border shrink-0 transition-all backdrop-blur-md ${
+                isLight
+                  ? 'bg-white/90 border-slate-200/90 text-orange-500 hover:bg-slate-100 shadow-sm'
+                  : 'bg-[#06070B]/92 border-white/10 text-amber-400 hover:bg-white/10 shadow-lg'
+              }`}
+            >
+              <MonitorPlay size={17} />
+            </button>
+
             {/* Circular Theme Toggle Button */}
             <button
               type="button"
@@ -1208,9 +1232,7 @@ export const App: React.FC = () => {
           <div className="wrap">
             <div className="hero-grid">
               <div className="hero-copy">
-                <span className="hero-badge">
-                  <Sparkles size={16} /> {t.hero.badge}
-                </span>
+                <span className="hero-divider" aria-hidden="true" />
                 <h1>
                   <span className="hero-title-main">{t.hero.title}</span>
                   <em>{t.hero.highlight}</em>
@@ -1223,6 +1245,10 @@ export const App: React.FC = () => {
                   textSrc={textSrc}
                   nativeParticles={LOGO_NATIVE_PARTICLES}
                   isLightMode={isLight}
+                  onOpenScreensaver={() => {
+                    setScreensaverMode('winter');
+                    setScreensaverOpen(true);
+                  }}
                 />
               </div>
             </div>
@@ -1456,8 +1482,63 @@ export const App: React.FC = () => {
         ========================================================= */}
         <section id="about" className="story">
           <div className="wrap story-grid">
-            <figure className="story-art">
-              <img src={origLogoSrc} alt="Piya Studio Animation" />
+            <figure className={`story-art ${storyArtMode === 'winter' ? 'story-art-video' : ''}`}>
+              {storyArtMode === 'winter' ? (
+                <video
+                  src="/media/piya-screensaver-landscape.mp4"
+                  poster="/media/piya-screensaver-landscape-poster.jpg"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover block"
+                />
+              ) : (
+                <div
+                  className={`w-full h-full flex items-center justify-center px-6 pt-4 pb-14 ${
+                    isLight
+                      ? 'bg-gradient-to-br from-white via-[#fafcfe] to-[#eef5fb]'
+                      : 'bg-[radial-gradient(circle_at_52%_44%,#0c1932_0%,#050a14_60%,#000000_100%)]'
+                  }`}
+                >
+                  <PiyaLiquidLogo
+                    variant="full"
+                    isLightMode={isLight}
+                    className="h-full w-auto max-w-[78%] object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="story-art-controls">
+                <button
+                  type="button"
+                  onClick={() => setStoryArtMode('winter')}
+                  className={`story-pill ${storyArtMode === 'winter' ? 'active' : ''}`}
+                >
+                  <Snowflake size={12} />
+                  <span>Kış Sahnesi</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStoryArtMode('logo')}
+                  className={`story-pill ${storyArtMode === 'logo' ? 'active' : ''}`}
+                >
+                  <Sparkles size={12} />
+                  <span>Canlı Logo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScreensaverMode(storyArtMode);
+                    setScreensaverOpen(true);
+                  }}
+                  className="story-pill"
+                  title="Tam Ekran Ekran Koruyucu"
+                  aria-label="Tam Ekran Ekran Koruyucu"
+                >
+                  <Maximize2 size={12} />
+                </button>
+              </div>
             </figure>
             <div className="story-copy">
               <span className="eyebrow">{t.about.badge}</span>
@@ -1684,6 +1765,12 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <PiyaScreensaverModal
+        open={screensaverOpen}
+        onClose={() => setScreensaverOpen(false)}
+        initialMode={screensaverMode}
+      />
     </div>
   );
 };

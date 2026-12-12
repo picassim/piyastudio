@@ -43,6 +43,7 @@ import origLogoDarkImg from './src/assets/PiyaLogoDark.svg';
 import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
 import { PiyaLiquidLogo } from './src/components/PiyaLiquidLogo';
 import { PiyaScreensaverModal } from './src/components/PiyaScreensaverModal';
+import { PiyaIntroScreensaver } from './src/components/PiyaIntroScreensaver';
 import { FeatherCursor } from './src/components/FeatherCursor';
 
 // Custom YouTube SVG
@@ -943,6 +944,11 @@ export const App: React.FC = () => {
   const [screensaverOpen, setScreensaverOpen] = useState(false);
   const [screensaverMode, setScreensaverMode] = useState<'winter' | 'logo'>('winter');
   const [storyArtMode, setStoryArtMode] = useState<'winter' | 'logo'>('winter');
+  const skipIntroForGame =
+    typeof window !== 'undefined' &&
+    (window.location.hash === '#game' ||
+      new URLSearchParams(window.location.search).get('game') === '1' ||
+      new URLSearchParams(window.location.search).get('play') === 'pir-u-pising');
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
@@ -1765,6 +1771,8 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      <PiyaIntroScreensaver disabled={skipIntroForGame} />
 
       <PiyaScreensaverModal
         open={screensaverOpen}

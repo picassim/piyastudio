@@ -5,10 +5,10 @@ interface DepthParallaxCanvasProps {
   depthSrc: string;
   /** Shared smoothed camera target ref: x, y in [-1, 1] */
   cameraRef: React.MutableRefObject<{ x: number; y: number }>;
-  /** Parallax displacement strength (default ~0.056 for deep 3D diorama feel) */
+  /** Gentle distortion-free 3D parallax displacement strength */
   strength?: number;
-  /** Cinema f/1.2 lens bokeh radius in CSS px for far trees/sky and closest foreground */
-  bokehStrength?: number;
+  /** Multiplier for the 3-tier depth blur (far sky/mountains -> trees -> house/grandma) */
+  blurScale?: number;
   className?: string;
 }
 
@@ -29,8 +29,7 @@ uniform sampler2D uDepth;
 uniform vec2 uOffset;
 uniform vec2 uResolution;
 uniform vec2 uImageSize;
-uniform float uBokeh;
-uniform float uTime;
+uniform float uBlurScale;
 varying vec2 vUv;
 
 vec2 coverUv(vec2 uv) {
@@ -42,109 +41,59 @@ vec2 coverUv(vec2 uv) {
   } else {
     scale.x = canvasAspect / imageAspect;
   }
-  // 11.5% inward zoom so deep 3D parallax sweeps never expose edges
-  scale *= 0.885;
+  // Slight 7% inward zoom so smooth 3D parallax never exposes edges
+  scale *= 0.93;
   return (uv - 0.5) * scale + 0.5;
-}
-
-// Depth-aware bokeh tap so sharp cottage edges don't bleed weirdly into background bokeh
-vec4 bokehTap(vec2 uv, float centerDepth, float isFar) {
-  vec2 cUv = clamp(uv, 0.002, 0.998);
-  vec3 c = texture2D(uImage, cUv).rgb;
-  float d = texture2D(uDepth, cUv).r;
-  // Slightly down-weight foreground cottage samples when blurring the background trees/sky
-  float w = isFar > 0.5 ? (1.0 - smoothstep(centerDepth + 0.06, centerDepth + 0.22, d) * 0.72) : 1.0;
-  // Gentle cinema bokeh highlight boost on snow dots & warm highlights
-  float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  w *= 1.0 + smoothstep(0.68, 0.98, lum) * 0.35;
-  return vec4(c * w, w);
 }
 
 void main() {
   vec2 baseUv = coverUv(vUv);
 
-  // 6-step iterative 2.5D raymarch depth lookup (rock-solid silhouettes at deep 3D parallax)
-  float focusDepth = 0.56;
+  // Clean, smooth 3-step depth parallax (zero warping or silhouette tearing!)
+  float midDepth = 0.52;
   vec2 pUv = baseUv;
-  float rawDepth = texture2D(uDepth, pUv).r;
-  for (int i = 0; i < 6; i++) {
-    float shaped = mix(rawDepth, pow(rawDepth, 1.35), 0.45);
-    float disp = (shaped - focusDepth);
-    pUv = clamp(baseUv - uOffset * disp, 0.002, 0.998);
-    rawDepth = texture2D(uDepth, pUv).r;
+  float depth = texture2D(uDepth, pUv).r;
+  for (int i = 0; i < 3; i++) {
+    pUv = clamp(baseUv - uOffset * (depth - midDepth), 0.002, 0.998);
+    depth = texture2D(uDepth, pUv).r;
   }
 
-  // =========================================================================
-  // CINEMA 85mm f/1.2 SHALLOW DEPTH-OF-FIELD PROFILE:
-  // - Focal Plane (depth 0.49 .. 0.72): Stone house, balcony, grandma, cat -> 0px blur + razor clarity!
-  // - Background Trees (depth 0.24 .. 0.48): Strongly creamy FLUUU bokeh!
-  // - Distant Mountains & Sky (depth 0.00 .. 0.24): Deep dreamy cinema bokeh!
-  // - Closest Edge Branches & Red-Berry Bushes (depth 0.78 .. 1.00): Soft foreground lens bokeh!
-  // =========================================================================
-  float farBokeh = smoothstep(0.49, 0.16, rawDepth);
-  float deepFarBoost = smoothstep(0.32, 0.02, rawDepth) * 0.42;
-  float nearBokeh = smoothstep(0.75, 0.97, rawDepth);
-
-  float blurFactor = clamp(farBokeh * 1.15 + deepFarBoost + nearBokeh * 0.78, 0.0, 1.55);
-  float blurPx = uBokeh * blurFactor;
+  // Smooth, silky, monotonic 3-tier depth-of-field blur (NO harsh sharpening, NO hard edges!):
+  // - Far sky & distant mountains (depth ~0.00..0.22): ~7.6px (çok flu)
+  // - Background trees (depth ~0.25..0.44):           ~4.8px (daha az flu)
+  // - Stone house, grandma & cat (depth ~0.50..0.75): ~2.5px (hafif flu — ev ve nene de flu!)
+  // - Closest snow/bushes (depth ~0.85..1.00):        ~2.0px (hafif flu)
+  float blurPx = mix(7.6, 2.0, smoothstep(0.05, 0.85, depth)) * uBlurScale;
   vec2 texel = blurPx / max(uResolution, vec2(1.0));
 
-  vec3 center = texture2D(uImage, pUv).rgb;
-  vec3 col = center;
+  // Pure smooth 2-ring Gaussian-weighted blur (creamy, clean, zero artifacts!)
+  vec3 col = texture2D(uImage, pUv).rgb * 0.14;
 
-  if (blurPx > 0.35) {
-    float isFar = step(rawDepth, 0.50);
-    vec4 acc = vec4(center * 1.0, 1.0);
+  // Inner ring (radius 0.48, 8 taps, total weight 0.44)
+  vec2 r1 = texel * 0.48;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2( 1.000,  0.000), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2(-1.000,  0.000), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2( 0.000,  1.000), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2( 0.000, -1.000), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2( 0.707,  0.707), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2(-0.707,  0.707), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2( 0.707, -0.707), 0.001, 0.999)).rgb * 0.055;
+  col += texture2D(uImage, clamp(pUv + r1 * vec2(-0.707, -0.707), 0.001, 0.999)).rgb * 0.055;
 
-    // Outer ring (12 taps — smooth creamy bokeh disc!)
-    acc += bokehTap(pUv + texel * vec2( 1.000,  0.000), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.866,  0.500), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.500,  0.866), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.000,  1.000), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2(-0.500,  0.866), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2(-0.866,  0.500), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2(-1.000,  0.000), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2(-0.866, -0.500), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2(-0.500, -0.866), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.000, -1.000), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.500, -0.866), rawDepth, isFar);
-    acc += bokehTap(pUv + texel * vec2( 0.866, -0.500), rawDepth, isFar);
+  // Outer ring (radius 1.0, 12 taps, total weight 0.42)
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 1.000,  0.000), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.866,  0.500), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.500,  0.866), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.000,  1.000), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.500,  0.866), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.866,  0.500), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2(-1.000,  0.000), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.866, -0.500), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.500, -0.866), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.000, -1.000), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.500, -0.866), 0.001, 0.999)).rgb * 0.035;
+  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.866, -0.500), 0.001, 0.999)).rgb * 0.035;
 
-    // Inner ring (8 taps at 0.52 radius — fills the disc seamlessly with zero ringing!)
-    vec2 inner = texel * 0.52;
-    acc += bokehTap(pUv + inner * vec2( 1.000,  0.000), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2( 0.707,  0.707), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2( 0.000,  1.000), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2(-0.707,  0.707), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2(-1.000,  0.000), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2(-0.707, -0.707), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2( 0.000, -1.000), rawDepth, isFar) * 1.15;
-    acc += bokehTap(pUv + inner * vec2( 0.707, -0.707), rawDepth, isFar) * 1.15;
-
-    col = acc.rgb / max(acc.a, 0.001);
-  }
-
-  // Razor-sharp unsharp clarity strictly on the focused cottage plane (stonework, balcony, grandma & cat!)
-  float inFocus = 1.0 - smoothstep(0.05, 0.35, blurFactor);
-  if (inFocus > 0.02) {
-    vec2 sStep = 1.15 / max(uResolution, vec2(1.0));
-    vec3 blur4 = (
-      texture2D(uImage, clamp(pUv + vec2(sStep.x, 0.0), 0.001, 0.999)).rgb +
-      texture2D(uImage, clamp(pUv - vec2(sStep.x, 0.0), 0.001, 0.999)).rgb +
-      texture2D(uImage, clamp(pUv + vec2(0.0, sStep.y), 0.001, 0.999)).rgb +
-      texture2D(uImage, clamp(pUv - vec2(0.0, sStep.y), 0.001, 0.999)).rgb
-    ) * 0.25;
-    vec3 sharpened = center + (center - blur4) * 0.85;
-    col = mix(col, sharpened, inFocus);
-  }
-
-  // Living warm doorway hearth glow breathing
-  float warmMask = smoothstep(0.55, 0.85, col.r) * smoothstep(0.35, 0.65, col.g) * smoothstep(0.55, 0.18, col.b);
-  float hearthPulse = 0.045 + 0.035 * sin(uTime * 2.1) + 0.015 * sin(uTime * 5.3);
-  col += vec3(1.0, 0.68, 0.26) * warmMask * hearthPulse;
-
-  // Crisp contrast & rich cinematic saturation
-  col = clamp((col - 0.5) * 1.06 + 0.5, 0.0, 1.0);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -165,8 +114,8 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
   imageSrc,
   depthSrc,
   cameraRef,
-  strength = 0.056,
-  bokehStrength = 6.8,
+  strength = 0.028,
+  blurScale = 1.0,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -227,8 +176,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
     const uOffset = gl.getUniformLocation(prog, 'uOffset');
     const uResolution = gl.getUniformLocation(prog, 'uResolution');
     const uImageSize = gl.getUniformLocation(prog, 'uImageSize');
-    const uBokeh = gl.getUniformLocation(prog, 'uBokeh');
-    const uTime = gl.getUniformLocation(prog, 'uTime');
+    const uBlurScale = gl.getUniformLocation(prog, 'uBlurScale');
 
     gl.uniform1i(uImage, 0);
     gl.uniform1i(uDepth, 1);
@@ -284,7 +232,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
     });
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(Math.round(canvas.clientWidth * dpr), 2);
       const h = Math.max(Math.round(canvas.clientHeight * dpr), 2);
       if (canvas.width !== w || canvas.height !== h) {
@@ -300,20 +248,18 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
 
     let rafId: number | null = null;
     let visible = true;
-    const startTs = performance.now();
 
-    const draw = (now: number) => {
+    const draw = () => {
       if (!visible || disposed) {
         rafId = null;
         return;
       }
       if (imgLoaded && depthLoaded) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        gl.uniform2f(uOffset, cameraRef.current.x * strength, cameraRef.current.y * strength * 0.65);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        gl.uniform2f(uOffset, cameraRef.current.x * strength, cameraRef.current.y * strength * 0.55);
         gl.uniform2f(uResolution, canvas.width, canvas.height);
         gl.uniform2f(uImageSize, imgW, imgH);
-        gl.uniform1f(uBokeh, bokehStrength * dpr);
-        gl.uniform1f(uTime, (now - startTs) / 1000);
+        gl.uniform1f(uBlurScale, blurScale * dpr);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
       rafId = requestAnimationFrame(draw);
@@ -344,7 +290,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [imageSrc, depthSrc, cameraRef, strength, bokehStrength]);
+  }, [imageSrc, depthSrc, cameraRef, strength, blurScale]);
 
   if (fallbackMode) {
     return (
@@ -352,6 +298,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
         src={imageSrc}
         alt="Piya Studio Kış Sahnesi"
         className={`w-full h-full object-cover block scale-105 ${className}`}
+        style={{ filter: 'blur(2.5px)' }}
         draggable={false}
       />
     );

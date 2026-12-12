@@ -305,11 +305,11 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
       const camX = cameraRef.current.x;
       const camY = cameraRef.current.y;
 
-      // 1. Subtle synchronized 3D camera plane tilt on the WebGL depth diorama
+      // 1. Subtle gentle 3D camera sway on the diorama
       if (bgTiltRef.current) {
-        const bgRotY = camX * (compact ? 1.4 : 2.3);
-        const bgRotX = -camY * (compact ? 1.0 : 1.6);
-        bgTiltRef.current.style.transform = `perspective(1200px) scale(1.045) rotateY(${bgRotY.toFixed(2)}deg) rotateX(${bgRotX.toFixed(2)}deg)`;
+        const bgRotY = camX * (compact ? 1.0 : 1.6);
+        const bgRotX = -camY * (compact ? 0.7 : 1.1);
+        bgTiltRef.current.style.transform = `perspective(1200px) scale(1.035) rotateY(${bgRotY.toFixed(2)}deg) rotateX(${bgRotX.toFixed(2)}deg)`;
       }
 
       // 2. Intermediate depth luminous aura plane floating BETWEEN cottage and logo
@@ -392,8 +392,8 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
           imageSrc={bgSrc}
           depthSrc={depthSrc}
           cameraRef={cameraRef}
-          strength={compact ? 0.036 : 0.058}
-          bokehStrength={compact ? 4.8 : 7.2}
+          strength={compact ? 0.018 : 0.028}
+          blurScale={compact ? 0.72 : 1.0}
           className="w-full h-full"
         />
       </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { PiyaWinterScreensaver } from './PiyaWinterScreensaver';
 
 interface PiyaIntroScreensaverProps {
   /** Skip intro automatically when deep-linking directly to the game */
@@ -17,9 +18,6 @@ export const PiyaIntroScreensaver: React.FC<PiyaIntroScreensaverProps> = ({
     return true;
   });
   const [dismissReason, setDismissReason] = useState<'click' | 'auto' | null>(null);
-  const [isPortrait, setIsPortrait] = useState(() =>
-    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
-  );
 
   const dismissByClick = useCallback(() => {
     setDismissReason((prev) => prev ?? 'click');
@@ -29,18 +27,14 @@ export const PiyaIntroScreensaver: React.FC<PiyaIntroScreensaverProps> = ({
   useEffect(() => {
     if (!visible) return;
 
-    const onResize = () => setIsPortrait(window.innerHeight > window.innerWidth);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
         dismissByClick();
       }
     };
 
-    onResize();
-    window.addEventListener('resize', onResize);
     window.addEventListener('keydown', onKeyDown);
 
-    // After 5 seconds without interaction, begin a slow, silky dissolve
     const timer = window.setTimeout(() => {
       setDismissReason((prev) => prev ?? 'auto');
       setVisible(false);
@@ -48,17 +42,9 @@ export const PiyaIntroScreensaver: React.FC<PiyaIntroScreensaverProps> = ({
 
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [visible, dismissByClick]);
-
-  const videoSrc = isPortrait
-    ? '/media/piya-screensaver-portrait.mp4'
-    : '/media/piya-screensaver-landscape.mp4';
-  const posterSrc = isPortrait
-    ? '/media/piya-screensaver-portrait-poster.jpg'
-    : '/media/piya-screensaver-landscape-poster.jpg';
 
   return (
     <AnimatePresence custom={dismissReason}>
@@ -71,7 +57,7 @@ export const PiyaIntroScreensaver: React.FC<PiyaIntroScreensaverProps> = ({
           variants={{
             exit: (reason: 'click' | 'auto' | null) => ({
               opacity: 0,
-              scale: 1.035,
+              scale: 1.03,
               filter: 'blur(4px)',
               pointerEvents: 'none' as const,
               transition: {
@@ -85,18 +71,10 @@ export const PiyaIntroScreensaver: React.FC<PiyaIntroScreensaverProps> = ({
           role="button"
           tabIndex={0}
           aria-label="Piya Studio açılış ekran koruyucu — geçmek için tıkla"
-          className="fixed inset-0 z-[90] bg-black flex items-center justify-center overflow-hidden cursor-pointer select-none"
+          className="fixed inset-0 z-[90] bg-[#0c1730] flex items-center justify-center overflow-hidden cursor-pointer select-none"
         >
-          <video
-            key={videoSrc}
-            src={videoSrc}
-            poster={posterSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover block"
-          />
+          {/* 100% Razor-Sharp Native Retina Vector Logo + 1080p Winter Scene + 60fps Snow */}
+          <PiyaWinterScreensaver />
 
           {/* Subtle bottom skip hint with 5s hairline progress bar */}
           <div className="fixed bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 pointer-events-none">

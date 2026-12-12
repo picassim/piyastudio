@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Snowflake, Sparkles, X } from 'lucide-react';
 import { PiyaLiquidLogo } from './PiyaLiquidLogo';
+import { PiyaWinterScreensaver } from './PiyaWinterScreensaver';
 
 interface PiyaScreensaverModalProps {
   open: boolean;
@@ -15,9 +16,6 @@ export const PiyaScreensaverModal: React.FC<PiyaScreensaverModalProps> = ({
   initialMode = 'winter',
 }) => {
   const [mode, setMode] = useState<'winter' | 'logo'>(initialMode);
-  const [isPortrait, setIsPortrait] = useState(() =>
-    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
-  );
 
   useEffect(() => {
     if (open) setMode(initialMode);
@@ -25,25 +23,14 @@ export const PiyaScreensaverModal: React.FC<PiyaScreensaverModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    const onResize = () => setIsPortrait(window.innerHeight > window.innerWidth);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    onResize();
-    window.addEventListener('resize', onResize);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open, onClose]);
-
-  const videoSrc = isPortrait
-    ? '/media/piya-screensaver-portrait.mp4'
-    : '/media/piya-screensaver-landscape.mp4';
-  const posterSrc = isPortrait
-    ? '/media/piya-screensaver-portrait-poster.jpg'
-    : '/media/piya-screensaver-landscape-poster.jpg';
 
   return (
     <AnimatePresence>
@@ -56,19 +43,11 @@ export const PiyaScreensaverModal: React.FC<PiyaScreensaverModalProps> = ({
           className="fixed inset-0 z-[80] bg-black flex items-center justify-center overflow-hidden"
           onClick={onClose}
         >
-          {/* Ambient Media Layer */}
+          {/* Ambient Razor-Sharp Retina Layer */}
           {mode === 'winter' ? (
-            <video
-              key={videoSrc}
-              src={videoSrc}
-              poster={posterSrc}
-              autoPlay
-              loop
-              muted
-              playsInline
-              onClick={(e) => e.stopPropagation()}
-              className="w-full h-full object-cover"
-            />
+            <div onClick={(e) => e.stopPropagation()} className="w-full h-full">
+              <PiyaWinterScreensaver />
+            </div>
           ) : (
             <div
               onClick={(e) => e.stopPropagation()}

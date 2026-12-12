@@ -44,6 +44,7 @@ import { HeroCinematicLogo } from './src/components/HeroCinematicLogo';
 import { PiyaLiquidLogo } from './src/components/PiyaLiquidLogo';
 import { PiyaScreensaverModal } from './src/components/PiyaScreensaverModal';
 import { PiyaIntroScreensaver } from './src/components/PiyaIntroScreensaver';
+import { PiyaWinterScreensaver } from './src/components/PiyaWinterScreensaver';
 import { FeatherCursor } from './src/components/FeatherCursor';
 
 // Custom YouTube SVG
@@ -1490,15 +1491,7 @@ export const App: React.FC = () => {
           <div className="wrap story-grid">
             <figure className={`story-art ${storyArtMode === 'winter' ? 'story-art-video' : ''}`}>
               {storyArtMode === 'winter' ? (
-                <video
-                  src="/media/piya-screensaver-landscape.mp4"
-                  poster="/media/piya-screensaver-landscape-poster.jpg"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover block"
-                />
+                <PiyaWinterScreensaver forceOrientation="landscape" compact />
               ) : (
                 <div
                   className={`w-full h-full flex items-center justify-center px-6 pt-4 pb-14 ${

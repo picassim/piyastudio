@@ -5,9 +5,9 @@ interface DepthParallaxCanvasProps {
   depthSrc: string;
   /** Shared smoothed camera target ref: x, y in [-1, 1] */
   cameraRef: React.MutableRefObject<{ x: number; y: number }>;
-  /** Parallax displacement strength (default ~0.026) */
+  /** Parallax displacement strength (default ~0.052 for rich 3D depth) */
   strength?: number;
-  /** Soft cinematic depth-of-field blur strength in px (default 2.6) */
+  /** Soft cinematic depth-of-field blur strength in px on far/near planes */
   bokehStrength?: number;
   className?: string;
 }
@@ -23,13 +23,14 @@ void main() {
 `;
 
 const FRAG_SRC = `
-precision mediump float;
+precision highp float;
 uniform sampler2D uImage;
 uniform sampler2D uDepth;
 uniform vec2 uOffset;
 uniform vec2 uResolution;
 uniform vec2 uImageSize;
 uniform float uBokeh;
+uniform float uTime;
 varying vec2 vUv;
 
 vec2 coverUv(vec2 uv) {
@@ -41,41 +42,72 @@ vec2 coverUv(vec2 uv) {
   } else {
     scale.x = canvasAspect / imageAspect;
   }
-  // Slight 7% zoom inward so 3D parallax never exposes border edges
-  scale *= 0.93;
+  // 11% inward zoom so deep 3D parallax sweeps never expose edges
+  scale *= 0.89;
   return (uv - 0.5) * scale + 0.5;
 }
 
 void main() {
   vec2 baseUv = coverUv(vUv);
 
-  // 4-step iterative depth parallax lookup (prevents silhouette tearing!)
-  float focusDepth = 0.45;
+  // 6-step iterative 2.5D raymarch depth lookup (clean silhouettes even at strong 3D parallax!)
+  float focusDepth = 0.50;
   vec2 pUv = baseUv;
-  float depth = texture2D(uDepth, pUv).r;
-  for (int i = 0; i < 4; i++) {
-    pUv = clamp(baseUv - uOffset * (depth - focusDepth), 0.002, 0.998);
-    depth = texture2D(uDepth, pUv).r;
+  float rawDepth = texture2D(uDepth, pUv).r;
+  for (int i = 0; i < 6; i++) {
+    // Non-linear depth curve pushes foreground trees & red-berry bushes dramatically forward in 3D!
+    float shaped = mix(rawDepth, pow(rawDepth, 1.32), 0.45);
+    float disp = (shaped - focusDepth);
+    pUv = clamp(baseUv - uOffset * disp, 0.002, 0.998);
+    rawDepth = texture2D(uDepth, pUv).r;
   }
 
-  // Variable depth-of-field bokeh (gentle dreamy flu on background + subtle lens softness on very close foreground)
-  // Keeps the entire background gently flu so the razor-sharp vector Piya Studio logo pops cleanly in 3D!
-  float farSoft = smoothstep(0.55, 0.0, depth) * 0.85;
-  float nearSoft = smoothstep(0.76, 1.0, depth) * 0.65;
-  float blurPx = uBokeh * (0.72 + farSoft + nearSoft);
+  // Selective Cinema Depth-of-Field Bokeh:
+  // - Midground stone house / grandma / cat (~depth 0.48..0.64): crisp & clear with subtle storybook softness
+  // - Distant twilight sky & mountains (depth < 0.30): dreamy flu background bokeh
+  // - Closest foreground snowy branches & berry bushes (depth > 0.78): genuine shallow-DOF foreground lens blur
+  float farBokeh = smoothstep(0.46, 0.04, rawDepth);
+  float nearBokeh = smoothstep(0.74, 0.98, rawDepth);
+  float dofAmount = 0.22 + farBokeh * 1.15 + nearBokeh * 0.95;
+  float blurPx = uBokeh * dofAmount;
   vec2 texel = blurPx / max(uResolution, vec2(1.0));
 
-  // 9-tap circular bokeh kernel (smooth cinema lens blur)
-  vec3 col = texture2D(uImage, pUv).rgb * 0.22;
-  col += texture2D(uImage, clamp(pUv + texel * vec2( 1.0,  0.0), 0.001, 0.999)).rgb * 0.11;
-  col += texture2D(uImage, clamp(pUv + texel * vec2(-1.0,  0.0), 0.001, 0.999)).rgb * 0.11;
-  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.0,  1.0), 0.001, 0.999)).rgb * 0.11;
-  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.0, -1.0), 0.001, 0.999)).rgb * 0.11;
-  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.71,  0.71), 0.001, 0.999)).rgb * 0.085;
-  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.71,  0.71), 0.001, 0.999)).rgb * 0.085;
-  col += texture2D(uImage, clamp(pUv + texel * vec2( 0.71, -0.71), 0.001, 0.999)).rgb * 0.085;
-  col += texture2D(uImage, clamp(pUv + texel * vec2(-0.71, -0.71), 0.001, 0.999)).rgb * 0.085;
+  vec3 center = texture2D(uImage, pUv).rgb;
 
+  // 12-tap smooth circular bokeh disc (eliminates boxy blur artifacts)
+  vec3 bokehCol = center * 0.16;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 1.00,  0.00), 0.001, 0.999)).rgb * 0.085;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2(-1.00,  0.00), 0.001, 0.999)).rgb * 0.085;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.00,  1.00), 0.001, 0.999)).rgb * 0.085;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.00, -1.00), 0.001, 0.999)).rgb * 0.085;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.71,  0.71), 0.001, 0.999)).rgb * 0.075;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2(-0.71,  0.71), 0.001, 0.999)).rgb * 0.075;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.71, -0.71), 0.001, 0.999)).rgb * 0.075;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2(-0.71, -0.71), 0.001, 0.999)).rgb * 0.075;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.45,  0.22), 0.001, 0.999)).rgb * 0.05;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2(-0.45, -0.22), 0.001, 0.999)).rgb * 0.05;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2(-0.22,  0.45), 0.001, 0.999)).rgb * 0.05;
+  bokehCol += texture2D(uImage, clamp(pUv + texel * vec2( 0.22, -0.45), 0.001, 0.999)).rgb * 0.05;
+
+  // Micro-clarity unsharp lift specifically on the focused cottage plane (gives crisp 4K storybook pop!)
+  vec2 sharpStep = 1.25 / max(uResolution, vec2(1.0));
+  vec3 avgNear = (
+    texture2D(uImage, clamp(pUv + vec2(sharpStep.x, 0.0), 0.001, 0.999)).rgb +
+    texture2D(uImage, clamp(pUv - vec2(sharpStep.x, 0.0), 0.001, 0.999)).rgb +
+    texture2D(uImage, clamp(pUv + vec2(0.0, sharpStep.y), 0.001, 0.999)).rgb +
+    texture2D(uImage, clamp(pUv - vec2(0.0, sharpStep.y), 0.001, 0.999)).rgb
+  ) * 0.25;
+  float inFocusMask = 1.0 - clamp(farBokeh + nearBokeh, 0.0, 1.0);
+  vec3 crispCol = center + (center - avgNear) * 0.42;
+  vec3 col = mix(bokehCol, mix(bokehCol, crispCol, 0.62), inFocusMask);
+
+  // Subtle living warm hearth glow breathing in the glowing cottage doorway & windows
+  float warmMask = smoothstep(0.55, 0.85, col.r) * smoothstep(0.35, 0.65, col.g) * smoothstep(0.55, 0.18, col.b);
+  float hearthPulse = 0.045 + 0.035 * sin(uTime * 2.1) + 0.015 * sin(uTime * 5.3);
+  col += vec3(1.0, 0.68, 0.26) * warmMask * hearthPulse;
+
+  // Subtle crisp contrast polish
+  col = clamp((col - 0.5) * 1.04 + 0.5, 0.0, 1.0);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -96,8 +128,8 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
   imageSrc,
   depthSrc,
   cameraRef,
-  strength = 0.028,
-  bokehStrength = 2.8,
+  strength = 0.052,
+  bokehStrength = 2.6,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -159,6 +191,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
     const uResolution = gl.getUniformLocation(prog, 'uResolution');
     const uImageSize = gl.getUniformLocation(prog, 'uImageSize');
     const uBokeh = gl.getUniformLocation(prog, 'uBokeh');
+    const uTime = gl.getUniformLocation(prog, 'uTime');
 
     gl.uniform1i(uImage, 0);
     gl.uniform1i(uDepth, 1);
@@ -183,7 +216,12 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
     let imgH = 1080;
     let disposed = false;
 
-    const loadImg = (src: string, unit: number, tex: WebGLTexture | null, onDone: (w: number, h: number) => void) => {
+    const loadImg = (
+      src: string,
+      unit: number,
+      tex: WebGLTexture | null,
+      onDone: (w: number, h: number) => void
+    ) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -209,7 +247,7 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
     });
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const w = Math.max(Math.round(canvas.clientWidth * dpr), 2);
       const h = Math.max(Math.round(canvas.clientHeight * dpr), 2);
       if (canvas.width !== w || canvas.height !== h) {
@@ -225,18 +263,20 @@ export const DepthParallaxCanvas: React.FC<DepthParallaxCanvasProps> = ({
 
     let rafId: number | null = null;
     let visible = true;
+    const startTs = performance.now();
 
-    const draw = () => {
+    const draw = (now: number) => {
       if (!visible || disposed) {
         rafId = null;
         return;
       }
       if (imgLoaded && depthLoaded) {
-        gl.uniform2f(uOffset, cameraRef.current.x * strength, cameraRef.current.y * strength * 0.62);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        gl.uniform2f(uOffset, cameraRef.current.x * strength, cameraRef.current.y * strength * 0.65);
         gl.uniform2f(uResolution, canvas.width, canvas.height);
         gl.uniform2f(uImageSize, imgW, imgH);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         gl.uniform1f(uBokeh, bokehStrength * dpr);
+        gl.uniform1f(uTime, (now - startTs) / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
       rafId = requestAnimationFrame(draw);

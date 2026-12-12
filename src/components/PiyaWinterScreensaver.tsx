@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PiyaLiquidLogo } from './PiyaLiquidLogo';
+import { DepthParallaxCanvas } from './DepthParallaxCanvas';
 
 interface PiyaWinterScreensaverProps {
   /** Force landscape even on narrow cards (e.g. story-art 16:10 card) */
@@ -17,6 +18,7 @@ interface Flake {
   alpha: number;
   vy: number;
   vx: number;
+  depthMul: number;
   swayAmp: number;
   swayFreq: number;
   swayPhase: number;
@@ -80,6 +82,11 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const backCanvasRef = useRef<HTMLCanvasElement>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement>(null);
+  const logoPlaneRef = useRef<HTMLDivElement>(null);
+  const logoInnerRef = useRef<HTMLDivElement>(null);
+
+  // Shared smoothed 3D camera vector in [-1, 1] for WebGL depth shader, snow layers, and hero logo plane
+  const cameraRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const [isPortrait, setIsPortrait] = useState<boolean>(() => {
     if (forceOrientation) return forceOrientation === 'portrait';
@@ -105,6 +112,32 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
     let cssH = Math.max(el.clientHeight, 200);
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    // Mouse / pointer target in [-1, 1]
+    const pointerTarget = { x: 0, y: 0, active: false, lastMoveTs: 0 };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (reducedMotion) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      pointerTarget.x = Math.max(-1, Math.min(1, nx));
+      pointerTarget.y = Math.max(-1, Math.min(1, ny));
+      pointerTarget.active = true;
+      pointerTarget.lastMoveTs = performance.now();
+    };
+
+    const handlePointerLeave = () => {
+      pointerTarget.active = false;
+    };
+
+    // Listen on window for fullscreen, or container for embedded compact card
+    const targetNode: EventTarget = compact ? el : window;
+    targetNode.addEventListener('pointermove', handlePointerMove as EventListener, { passive: true });
+    if (compact) {
+      el.addEventListener('pointerleave', handlePointerLeave);
+    }
+
     let backFlakes: Flake[] = [];
     let frontFlakes: Flake[] = [];
 
@@ -123,19 +156,22 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
         vyMin: number,
         vyMax: number,
         swayMin: number,
-        swayMax: number
+        swayMax: number,
+        depthMin: number,
+        depthMax: number
       ): Flake[] => {
         const out: Flake[] = [];
         const n = Math.max(3, Math.round(count * density));
         for (let i = 0; i < n; i++) {
           out.push({
             kind,
-            x: rand() * (cssW + 80) - 40,
-            y: rand() * (cssH + 80) - 40,
+            x: rand() * (cssW + 120) - 60,
+            y: rand() * (cssH + 100) - 50,
             r: (rMin + rand() * (rMax - rMin)) * Math.max(0.65, scale),
             alpha: aMin + rand() * (aMax - aMin),
             vy: (vyMin + rand() * (vyMax - vyMin)) * Math.max(0.6, scale),
             vx: -(4 + rand() * 14) * Math.max(0.6, scale),
+            depthMul: depthMin + rand() * (depthMax - depthMin),
             swayAmp: (swayMin + rand() * (swayMax - swayMin)) * Math.max(0.6, scale),
             swayFreq: 0.35 + rand() * 0.55,
             swayPhase: rand() * TWO_PI,
@@ -149,16 +185,16 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
       };
 
       backFlakes = [
-        ...make(78, 'dot', 1.3, 2.7, 0.42, 0.82, 22, 46, 10, 22),
-        ...make(48, 'dot', 2.6, 4.4, 0.68, 0.95, 42, 74, 15, 30),
-        ...make(12, 'bokeh', 7.0, 14.0, 0.14, 0.28, 30, 56, 14, 28),
-        ...make(18, 'crystal', 7.0, 13.5, 0.58, 0.9, 32, 62, 16, 32),
+        ...make(74, 'dot', 1.3, 2.7, 0.42, 0.82, 22, 46, 10, 22, 10, 22),
+        ...make(46, 'dot', 2.6, 4.4, 0.68, 0.94, 42, 74, 15, 30, 18, 30),
+        ...make(12, 'bokeh', 7.0, 14.0, 0.14, 0.28, 30, 56, 14, 28, 16, 28),
+        ...make(16, 'crystal', 7.0, 13.5, 0.56, 0.88, 32, 62, 16, 32, 18, 32),
       ];
 
       frontFlakes = [
-        ...make(12, 'dot', 2.8, 4.8, 0.58, 0.9, 58, 96, 18, 36),
-        ...make(8, 'bokeh', 11.0, 20.0, 0.12, 0.24, 52, 86, 20, 38),
-        ...make(8, 'crystal', 8.5, 15.0, 0.54, 0.86, 52, 84, 20, 40),
+        ...make(12, 'dot', 2.8, 4.8, 0.58, 0.9, 58, 96, 18, 36, 38, 56),
+        ...make(9, 'bokeh', 12.0, 22.0, 0.14, 0.28, 52, 86, 20, 38, 48, 72),
+        ...make(8, 'crystal', 8.5, 15.0, 0.54, 0.86, 52, 84, 20, 40, 42, 64),
       ];
     };
 
@@ -189,9 +225,16 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
     let lastTs = 0;
     let elapsed = 0;
 
-    const renderLayer = (ctx: CanvasRenderingContext2D, list: Flake[], dt: number) => {
+    const renderLayer = (
+      ctx: CanvasRenderingContext2D,
+      list: Flake[],
+      dt: number,
+      camX: number,
+      camY: number,
+      parallaxDir: number
+    ) => {
       ctx.clearRect(0, 0, cssW, cssH);
-      const margin = 44;
+      const margin = 64;
 
       for (let i = 0; i < list.length; i++) {
         const f = list[i];
@@ -199,17 +242,15 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
           f.y += f.vy * dt;
           f.x += f.vx * dt;
           f.rot += f.rotSpeed * dt;
-          if (f.y > cssH + margin) {
-            f.y = -margin;
-          }
-          if (f.x < -margin) {
-            f.x = cssW + margin;
-          }
+          if (f.y > cssH + margin) f.y = -margin;
+          if (f.x < -margin) f.x = cssW + margin;
         }
 
-        const drawX = f.x + Math.sin(elapsed * f.swayFreq + f.swayPhase) * f.swayAmp;
-        const drawY = f.y;
-        if (drawX < -32 || drawX > cssW + 32 || drawY < -32 || drawY > cssH + 32) continue;
+        const pX = parallaxDir * camX * f.depthMul * (compact ? 0.55 : 1.0);
+        const pY = parallaxDir * camY * f.depthMul * 0.58 * (compact ? 0.55 : 1.0);
+        const drawX = f.x + Math.sin(elapsed * f.swayFreq + f.swayPhase) * f.swayAmp + pX;
+        const drawY = f.y + pY;
+        if (drawX < -36 || drawX > cssW + 36 || drawY < -36 || drawY > cssH + 36) continue;
 
         const twinkle = 0.85 + 0.15 * Math.sin(elapsed * f.twinkleFreq + f.twinklePhase);
         const a = f.alpha * twinkle;
@@ -249,13 +290,42 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
       lastTs = now;
       elapsed += dt;
 
-      renderLayer(ctxBack, backFlakes, dt);
-      renderLayer(ctxFront, frontFlakes, dt);
+      // Subtle organic idle camera sway + silky Steadicam spring toward mouse pointer
+      const idleX = reducedMotion ? 0 : Math.sin(elapsed * 0.52) * 0.24;
+      const idleY = reducedMotion ? 0 : Math.cos(elapsed * 0.38) * 0.14;
+      const pointerFresh = pointerTarget.active && now - pointerTarget.lastMoveTs < 4500;
+      const targetX = pointerFresh ? pointerTarget.x * 0.92 + idleX * 0.25 : idleX;
+      const targetY = pointerFresh ? pointerTarget.y * 0.85 + idleY * 0.25 : idleY;
+
+      const lerp = 1 - Math.exp(-5.2 * dt);
+      cameraRef.current.x += (targetX - cameraRef.current.x) * lerp;
+      cameraRef.current.y += (targetY - cameraRef.current.y) * lerp;
+
+      const camX = cameraRef.current.x;
+      const camY = cameraRef.current.y;
+
+      // Apply true 3D depth parallax + perspective tilt + reactive cast shadow to the razor-sharp vector logo
+      if (logoPlaneRef.current) {
+        const tx = -camX * (compact ? 11 : 22);
+        const ty = -camY * (compact ? 7 : 14);
+        const rotY = camX * (compact ? 5.5 : 8.5);
+        const rotX = -camY * (compact ? 4.0 : 6.0);
+        logoPlaneRef.current.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) perspective(1000px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+      }
+      if (logoInnerRef.current) {
+        const sx = (-camX * 12).toFixed(1);
+        const sy = (9 - camY * 8).toFixed(1);
+        logoInnerRef.current.style.filter = `drop-shadow(${sx}px ${sy}px 22px rgba(4, 14, 36, 0.58))`;
+      }
+
+      // Snow layers move in opposite parallax planes for genuine 3D camera volume
+      renderLayer(ctxBack, backFlakes, dt, camX, camY, 0.45);
+      renderLayer(ctxFront, frontFlakes, dt, camX, camY, -1.0);
       rafId = requestAnimationFrame(tick);
     };
 
-    renderLayer(ctxBack, backFlakes, 0);
-    renderLayer(ctxFront, frontFlakes, 0);
+    renderLayer(ctxBack, backFlakes, 0, 0, 0, 0.45);
+    renderLayer(ctxFront, frontFlakes, 0, 0, 0, -1.0);
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -278,42 +348,51 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
       if (rafId !== null) cancelAnimationFrame(rafId);
       io.disconnect();
       ro.disconnect();
+      targetNode.removeEventListener('pointermove', handlePointerMove as EventListener);
+      if (compact) {
+        el.removeEventListener('pointerleave', handlePointerLeave);
+      }
     };
   }, [compact, forceOrientation]);
 
   const bgSrc = isPortrait
     ? '/media/winter-bg-portrait.jpg'
     : '/media/winter-bg-landscape.jpg';
+  const depthSrc = isPortrait
+    ? '/media/winter-depth-portrait.jpg'
+    : '/media/winter-depth-landscape.jpg';
 
   return (
     <div
       ref={containerRef}
       className={`relative w-full h-full overflow-hidden bg-[#0c1730] select-none ${className}`}
     >
-      {/* 1. Crisp Unblurred 1080p Storybook Winter Background Plate */}
-      <img
-        src={bgSrc}
-        alt="Piya Studio Kış Sahnesi"
-        className="absolute inset-0 w-full h-full object-cover block"
-        draggable={false}
+      {/* 1. Real-Time WebGL 2.5D Depth-Map Parallax + Cinematic Flu Lens Bokeh Background */}
+      <DepthParallaxCanvas
+        imageSrc={bgSrc}
+        depthSrc={depthSrc}
+        cameraRef={cameraRef}
+        strength={compact ? 0.02 : 0.032}
+        bokehStrength={compact ? 2.1 : 2.9}
+        className="absolute inset-0 z-[1]"
       />
 
-      {/* Subtle atmospheric vignette so logo pops effortlessly */}
+      {/* Subtle atmospheric vignette framing the glowing doorway & floating logo */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-[1]"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 42%, rgba(6, 16, 38, 0.14) 0%, rgba(6, 16, 38, 0.04) 55%, rgba(4, 10, 26, 0.28) 100%)',
+            'radial-gradient(ellipse at 50% 42%, rgba(6, 16, 38, 0.10) 0%, rgba(6, 16, 38, 0.03) 56%, rgba(4, 10, 26, 0.34) 100%)',
         }}
       />
 
-      {/* 2. Native-DPR 60fps Back Snowfall */}
+      {/* 2. Mid-Depth Native-DPR 60fps Back Snowfall */}
       <canvas
         ref={backCanvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none z-[2]"
       />
 
-      {/* 3. Razor-Sharp Retina Vector Animated Piya Studio Logo */}
+      {/* 3. Razor-Sharp Retina Vector Animated Piya Studio Logo Floating in 3D Space */}
       <div
         className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[3] flex items-center justify-center"
         style={
@@ -330,17 +409,25 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
               }
         }
       >
-        <PiyaLiquidLogo
-          variant="full"
-          isLightMode={false}
-          className="w-full h-full object-contain"
-          style={{
-            filter: 'drop-shadow(0 8px 22px rgba(4, 14, 36, 0.56))',
-          }}
-        />
+        <div
+          ref={logoPlaneRef}
+          className="w-full h-full flex items-center justify-center will-change-transform"
+        >
+          <div
+            ref={logoInnerRef}
+            className="w-full h-full flex items-center justify-center"
+            style={{ filter: 'drop-shadow(0 9px 22px rgba(4, 14, 36, 0.58))' }}
+          >
+            <PiyaLiquidLogo
+              variant="full"
+              isLightMode={false}
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* 4. Native-DPR 60fps Foreground Snowfall (3D depth in front of logo) */}
+      {/* 4. Closest Foreground Native-DPR 60fps Snowfall + Soft Bokeh Flakes (Strongest 3D Parallax) */}
       <canvas
         ref={frontCanvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none z-[4]"

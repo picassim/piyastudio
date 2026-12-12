@@ -392,8 +392,8 @@ export const PiyaWinterScreensaver: React.FC<PiyaWinterScreensaverProps> = ({
           imageSrc={bgSrc}
           depthSrc={depthSrc}
           cameraRef={cameraRef}
-          strength={compact ? 0.034 : 0.054}
-          bokehStrength={compact ? 1.9 : 2.6}
+          strength={compact ? 0.036 : 0.058}
+          bokehStrength={compact ? 4.8 : 7.2}
           className="w-full h-full"
         />
       </div>

@@ -1783,10 +1783,10 @@ cv.addEventListener('pointerdown', (e) => {
   if (S.busy || S.auto || S.fade > 0 || S.sc === 'dans') return;
   for (const s of S.spots) if (Math.hypot(x - s.x, y - s.y) < s.r + 20) { s.hit(); return; }
   if (S.spots.length) return;
-  const i = ORDER.indexOf(S.sc);
-  if (i < 0) return;
-  if (y > 380 && y < 760 && x < 130 && i > 0) { travel(-1); return; }
-  if (y > 380 && y < 760 && x > W - 130 && i < ORDER.length - 1) { travel(1); return; }
+  // hikâye sırası: bölümün işi bitmeden kedi başka yere geçemez, yalnız sıradaki yöne gidebilir
+  if (S.phase !== 'play' || !S.meet) return;
+  const go = arrowDir(), side = y > 380 && y < 760 ? (x < 130 ? -1 : x > W - 130 ? 1 : 0) : 0;
+  if (side && side === go) { travel(go); return; }
   if (S.meet) {
     const n = npc(S.meet.name);
     if (n.sc === S.sc && Math.abs(x - n.x) < 200 && y > GY - 460) { const m = S.meet; S.meet = null; S.busy = true; walkTo(n.stand).then(() => { S.cat.face = n.x > S.cat.x ? 1 : -1; S.busy = false; m.r(); }); return; }
@@ -1998,7 +1998,7 @@ function winStar(c, u0) {
 function drawArrows(c) {
   if (S.sc === 'dans' || S.cine || S.phase !== 'play' || S.panel || S.mini || S.spots.length) return;
   const i = ORDER.indexOf(S.sc), dir = arrowDir(), t = S.t; if (i < 0) return;
-  for (const d of [-1, 1]) { if (i + d < 0 || i + d >= ORDER.length) continue; const hot = d === dir, x = d < 0 ? 66 : W - 66; if (hot) for (let k = 0; k < 2; k++) { const u = (t * 0.8 + k * 0.5) % 1; c.strokeStyle = `rgba(255,236,170,${0.8 * (1 - u)})`; c.lineWidth = 6 * (1 - u); c.beginPath(); c.arc(x, 560, 52 + u * 34, 0, 7); c.stroke(); } btn(c, x + (hot ? d * Math.sin(t * 6) * 9 : 0), 560, hot ? 54 : 34, hot ? '#e2702c' : '#c9a888', d > 0 ? 'next' : 'prev', hot ? 1 : 0.7); }
+  for (const d of [-1, 1]) { if (d !== dir) continue; const hot = d === dir, x = d < 0 ? 66 : W - 66; if (hot) for (let k = 0; k < 2; k++) { const u = (t * 0.8 + k * 0.5) % 1; c.strokeStyle = `rgba(255,236,170,${0.8 * (1 - u)})`; c.lineWidth = 6 * (1 - u); c.beginPath(); c.arc(x, 560, 52 + u * 34, 0, 7); c.stroke(); } btn(c, x + (hot ? d * Math.sin(t * 6) * 9 : 0), 560, hot ? 54 : 34, hot ? '#e2702c' : '#c9a888', d > 0 ? 'next' : 'prev', hot ? 1 : 0.7); }
 }
 function drawEnd(c) {
   c.fillStyle = 'rgba(40,20,40,0.3)'; c.fillRect(0, 0, W, H);

@@ -117,6 +117,8 @@ const catStride = (v) => 82 + 92 * clamp(v / 440) + 80 * clamp((v - 270) / 150),
 // ====================================================================
 //  KEDİ — oturur, dört ayak yürür, iki ayak taşır, zıplar, yalar
 // ====================================================================
+// kuyruğun kök, orta ve uç açısı (3.14 geri, 4.71 yukarı)
+const KUYRUK = { sit: [2.98, 3.5, 5.2], walk: [3.45, 4.6, 3.75], stand: [2.75, 4.35, 4.75], crouch: [3.25, 3.3, 4.7], sip: [2.95, 3.55, 5.2], leap: [3.4, 3.35, 3.95] };
 const LEAP = [[-70, -66], [-96, -120], [38, 38], [54, 50], [-124, -98], [38, 38], [112, 112], [-188, -158], [-150, -98], [-26, -66], [-164, -116], [-36, -72], [106, 118], [-74, -18], [88, 102], [-62, -12], [3.4, 3.1], [0.02, 0.12], [-3, 8], [0, 0]];
 const CP = {
   //       kalça x,y,r    göğüs x,y,r    baş        arka patiler       ön patiler         kuyruk        sırt  but
@@ -170,12 +172,13 @@ function drawCat(c, x, y, s, o) {
   if (o.high === undefined || !o.high) { c.save(); c.globalAlpha = 0.3; c.scale(1, 0.22); glow(c, (hx + cx) / 2 * F, 6, 120 + 30 * wq, 'rgba(40,30,40,1)'); c.restore(); }
   if (air) { c.translate(0, -90); c.rotate(clamp(av, -1, 1) * 0.3 * F); c.translate(0, 90); }
   const EO = W0 ? '#7a5644' : shade(B, -0.42), pr = (p, lat = 0) => [p[0] * F + lat * side * 15, p[1]];
-  // kuyruk zinciri
-  const tb = [hx - T[2] * lerp(0.6, 0.45, wq), hy + 26 * wi + lerp(2, -12, wq) * (1 - wi)], tail = [tb]; let ang = 0;
-  for (let i = 0; i < 10; i++) {
-    const rest = (i ? T[17] * (i > 6 ? -0.75 : 0.95) : T[16]) - (i ? 0 : sad * 0.5) + Math.sin(t * (wi > 0.5 ? 1.7 : 2.6) + bo - i * 0.58) * (0.04 + 0.022 * i) + Math.sin(th - i * 0.42) * (0.045 + i * 0.006) * go + (i ? -0.1 * (i < 7 ? 1 : -0.6) * G1 : Math.sin(th + 0.5) * 0.16 * G1 - 0.1 * G1);
-    ang += spr(r, 'k' + i, rest - (i ? go * 0.035 : 0), 160 - i * 12, 0.3); const q = tail[i]; tail.push([q[0] + Math.cos(ang) * 20, Math.min(air || o.high ? 60 : -8, q[1] + Math.sin(ang) * 20)]);
-  }
+  // kuyruk: tek bir eğri. Kökün, ortanın ve ucun açısı ayrı ayrı akar; uç kökü geriden izler, dalga kökten uca yürür
+  const tb = [hx - T[2] * lerp(0.6, 0.45, wq), hy + 26 * wi + lerp(2, -12, wq) * (1 - wi)], tail = [tb], KA = [0, 1, 2].map((i) => { let a = 0; for (const k in KUYRUK) a += KUYRUK[k][i] * r.w[k]; return a / sum; });
+  const liv = o.happy || dn !== null ? 1.35 : sad ? 0.35 : 1, tw = spr(r, 'tw', liv, 20, 1), wt = r.wt = (r.wt === undefined ? bo : r.wt) + r.dt * (1.5 + 0.9 * (tw - 1)) * (1 + 0.35 * ws), run = wq * gt;
+  const KG = [KA[0] - 0.05 * G1, KA[1] - 1.15 * G1 - sad * 0.45 * (1 - wi) + av * 0.3 * lw, KA[2] - 0.15 * G1 - sad * (0.9 - 0.3 * wi) + av * 0.55 * lw];
+  const k0 = spr(r, 'k0', KG[0], 90, 0.95), k1 = spr(r, 'k1', KG[1] + (k0 - KG[0]) * 0.6, 52, 0.85), k2 = spr(r, 'k2', KG[2] + (k1 - KG[1]) * 0.8, 30, 0.8), N = 14, len = 212;
+  const tA = (u) => { const w = 1 - u; return w * w * k0 + 2 * u * w * (2 * k1 - (k0 + k2) / 2) + u * u * k2 + tw * (1 - run * 0.7) * (0.03 + 0.3 * u) * Math.sin(wt - u * 2.1) + run * (0.05 + 0.2 * u) * Math.sin(th - 0.4 - u * 2.3); };
+  const gnd = air || o.high ? 90 : -11; let qx0 = tb[0], qy0 = tb[1]; for (let i = 0; i < N; i++) { const a = tA((i + 0.5) / N); qx0 += Math.cos(a) * len / N; qy0 += Math.sin(a) * len / N; tail.push([qx0, gnd - 6 * Math.log(1 + Math.exp(Math.min(60, (gnd - qy0) / 6)))]); }
   // patiler: yürürken çapraz, koşarken çift çift
   // yürüyüş: arka sol, ön sol, arka sağ, ön sağ. koşu: arkalar iter, uçar, önler basar, toplanır
   const paws = [], ha = lerp(0.5, 0.1, gal), fo = lerp(-0.25, -0.5, gal);
@@ -189,7 +192,7 @@ function drawCat(c, x, y, s, o) {
   const gs = spr(r, 'gs', talk && pose === 'sit' ? 1 : 0, 70, 0.8); F0[0] = lerp(F0[0], 78 + Math.sin(t * 5.2) * 13, gs); F0[1] = lerp(F0[1], ny + 84 + Math.cos(t * 4.1) * 15, gs);
   F0[0] = lerp(F0[0], nx + 30, lp); F0[1] = lerp(F0[1], ny + 48 + Math.sin(t * 9) * 9, lp);
   if (milk) { F0[0] = o.milk[0]; F0[1] = o.milk[1] + o.milk[2] * 24; F1[0] = o.milk[0] + 14; F1[1] = o.milk[1] + o.milk[3] * 24; }
-  if (dn !== null) { F0[0] = 58 + Math.sin(dn) * 20; F0[1] = -205 - Math.cos(dn * 2) * 15; F1[0] = 34 - Math.sin(dn) * 20; F1[1] = -222 + Math.cos(dn * 2) * 15; }
+  if (dn !== null) { F0[0] = 106 + Math.sin(dn) * 9; F0[1] = -188 - Math.cos(dn * 2) * 13; F1[0] = -76 + Math.sin(dn) * 9; F1[1] = -190 + Math.cos(dn * 2) * 13; }
   if (typeof o.knock === 'number') { F0[0] = spr(r, 'kx', 70 + o.knock * 26, 700, 0.6); F0[1] = -172 - o.knock * 4; F1[0] = 44; F1[1] = -118; }
   if (o.up) { F0[0] = 78; F0[1] = -262; F1[0] = -62; F1[1] = -262; }
   // bacak yolları: kalça-diz-topuk-pati (gerçek kedi bacağı), omuz-dirsek-bilek-pati
@@ -217,7 +220,7 @@ function drawCat(c, x, y, s, o) {
   const NX0 = nx * F, neck = (l, e) => noodle(l, [[lerp(CX, HX, 0.3 * wk), lerp(cy, hy, 0.3 * wk) - 4 - arch * 0.5 * wk], [lerp(CX, NX0, 0.12), cy - 6], pr([(cx + nx) / 2 - 3, (cy + ny) / 2 + 6]), pr([nx - 4, ny + 20])], [cr * 1.8, cr * 1.8, 60, 56], e), tl = tail.map((p) => pr(p));
   layer(c, -370, -350, 740, 450, (l) => {
     part(l, legP(hind(H1, -1), H1, -1), FAR); if (!milk) part(l, legP(fore(F1, -1), F1, -1, upB), FAR);
-    const f0 = fore(F0, 1), h0 = hind(H0, 1), mg = clamp((wk - 0.45) / 0.3), tq = [pr([hx + 6, hy + 8 * wi]), ...tl], TL = (q, e) => noodle(q, tq, [58, 42, 30, 25, 22.5, 21, 20.5, 20, 19.5, 19, 18, 16], e), HL = (q, e) => noodle(q, h0[0], h0[1], e), FL = (q, e) => noodle(q, f0[0], f0[1], e), near = [TL, body, neck, ...legP(h0, H0, 1)], ob = outline(body), on = outline(neck), oh = outline(HL), web = [...fillets(ob, outline(TL), 30), ...fillets(ob, on, 26), ...(sq < 0.5 ? fillets(ob, oh, 24) : [])];
+    const f0 = fore(F0, 1), h0 = hind(H0, 1), mg = clamp((wk - 0.45) / 0.3), tq = [pr([hx + 6, hy + 8 * wi]), ...tl], TL = (q, e) => noodle(q, tq, [56, 44, 33, 27.5, 25, 24, 23.5, 23, 23, 23, 23, 23, 23, 22.5, 21.5, 19], e), HL = (q, e) => noodle(q, h0[0], h0[1], e), FL = (q, e) => noodle(q, f0[0], f0[1], e), near = [TL, body, neck, ...legP(h0, H0, 1)], ob = outline(body), on = outline(neck), oh = outline(HL), web = [...fillets(ob, outline(TL), 30), ...fillets(ob, on, 26), ...(sq < 0.5 ? fillets(ob, oh, 24) : [])];
     if (mg > 0 && !upF) { near.push(...legP(f0, F0, 1)); const of = outline(FL); web.push(...fillets(ob, of, 22), ...fillets(on, of, 22)); }
     const dw = (q) => { q.beginPath(); for (const [a, X, b] of web) { const m = a[a.length - 1], n = b[b.length - 1]; q.moveTo(m[0], m[1]); q.quadraticCurveTo(X[0], X[1], n[0], n[1]); for (let i = b.length - 2; i >= 0; i--) q.lineTo(b[i][0], b[i][1]); q.lineTo(X[0], X[1]); for (const p of a) q.lineTo(p[0], p[1]); q.closePath(); } };
     l.fillStyle = l.strokeStyle = EO; l.lineWidth = 4.8; dw(l); l.stroke(); for (const f of near) { l.beginPath(); f(l, 2.4); l.fill(); } l.fillStyle = B; for (const f of near) { l.beginPath(); f(l, 0); l.fill(); } l.fillStyle = l.strokeStyle = B; l.lineWidth = 0.9; dw(l); l.fill(); l.stroke();
@@ -233,49 +236,64 @@ function drawCat(c, x, y, s, o) {
   // tasma + sarkaç gibi sallanan boncuk
   const NX = nx * F;
   if (W0 && !o.bare) {
-    const ax = NX - CX, ay = ny - cy, kx = lerp(CX, NX, 0.46), ky = lerp(cy, ny, 0.46) + 5, ro = Math.atan2(ay, ax) + Math.PI / 2;
+    const ax = NX - CX, ay = ny - cy, kx = lerp(CX, NX, 0.46), ky = lerp(cy, ny, 0.46) + 13 - 5 * wk, ro = Math.atan2(ay, ax) + Math.PI / 2;
     c.save(); c.translate(kx, ky); c.rotate(ro); paint(c, () => { c.moveTo(-30, -6); c.quadraticCurveTo(0, 10, 30, -6); c.lineTo(30, 6); c.quadraticCurveTo(0, 24, -30, 6); c.closePath(); }, '#f0b92e', [lin(0, -8, 0, 20, 'rgba(255,255,200,0.6)', 'rgba(170,100,0,0.45)')]); c.restore();
     if (o.bead) { const sw = spr(r, 'bd', (-go * 0.35 + Math.sin(th * 2) * 0.25 * go) * F, 60, 0.15), qx = kx + 11 * hf + Math.sin(sw) * 20, qy = ky + 12 + Math.cos(sw) * 13; paint(c, () => ell(c, qx, qy, 11, 11), '#d8282a', [rad(qx - 4, qy - 4, 14, 'rgba(255,210,210,0.95)', 'rgba(110,0,0,0.6)')]); }
   }
   // elindeki eşya kollarının arasında
   if (item) { const ix = spr(r, 'ix', (F0[0] + F1[0]) / 2 - 4, 200, 0.5) + (cx - T[3]), iy = spr(r, 'iy', -96 + (cy - T[4]) * 1.3, 160, 0.4); c.save(); c.translate(ix * F, iy); c.rotate(Math.sin(th) * 0.07 * go + (cx - T[3]) * 0.006); drawItem(c, item, 0, 0, 0.92 / s); c.restore(); F0[1] = iy + 20; F0[0] = ix - 6; }
   // baş
-  c.save(); c.translate(NX, ny); c.rotate(nr * F); const sqh = clamp((r.q.ny ? r.q.ny.v : 0) / 2600, -0.07, 0.07); c.scale(0.84 * (1 - sqh), 0.84 * (1 + sqh)); catHead(c, P, o, r, t, { talk, sad, go, lp, EDGE, SH, B, W0, bo, hf, vy: r.q.ny ? r.q.ny.v : 0 }); c.restore();
+  c.save(); c.translate(NX, ny); c.rotate(nr * F); const sqh = clamp((r.q.ny ? r.q.ny.v : 0) / 2600, -0.07, 0.07); c.scale(0.9 * (1 - sqh), 0.9 * (1 + sqh)); catHead(c, P, o, r, t, { talk, sad, go, lp, EDGE: EO, SH, B, W0, bo, hf, vy: r.q.ny ? r.q.ny.v : 0 }); c.restore();
   if (upF) { melt(c, fore(F0, 1), F0, true); c.save(); c.globalAlpha = 0.5; const q = pr([F0[0], F0[1] - 9], 1); paint(c, () => ell(c, q[0], q[1], 18, 11.5, -0.5 * F), B, [lin(0, q[1] - 10, 0, q[1] + 12, 'rgba(255,255,255,0)', SH)]); c.restore(); }
   c.restore();
 }
+// baş: kulaklar, yanak tüyü ve kâkül aynı tek çizginin içinde; kulak yalnız ucundan oynar, dibi başa kaynaktır
 function catHead(c, P, o, r, t, e) {
-  const { B, SH, EDGE, W0 } = e; c.translate(0, 44);
-  const tw = (k) => { const u = (t * 0.55 + k + e.bo * 0.4) % 2.3; return u < 0.18 ? Math.sin(u / 0.18 * Math.PI) * 0.2 : 0; };
-  [-1, 1].forEach((sx, i) => {
-    const a = spr(r, 'e' + i, e.sad ? sx * 0.42 : o.oops ? sx * 0.5 : -e.go * 0.12 - clamp(e.vy / 900, -0.2, 0.2), 180, 0.35) + tw(i * 1.1) * sx;
-    c.save(); c.translate(-e.hf * 6, Math.abs(e.hf) * -sx * e.hf * 2); c.scale(1 - 0.1 * e.hf * sx, 1); c.translate(sx * 42 + 2, -70); c.rotate(a); c.translate(-sx * 42 - 2, 70);
-    paint(c, () => { c.moveTo(sx * 14, -76); c.quadraticCurveTo(sx * 38, -122, sx * 56, -130); c.quadraticCurveTo(sx * 70, -104, sx * 68, -48); c.closePath(); }, B, [lin(sx * 20, -120, sx * 70, -60, 'rgba(255,255,255,0)', SH)]);
-    paint(c, () => { c.moveTo(sx * 28, -78); c.quadraticCurveTo(sx * 44, -108, sx * 54, -114); c.quadraticCurveTo(sx * 62, -96, sx * 59, -60); c.closePath(); }, P.ear, []); c.restore();
+  const { B, SH, EDGE, W0 } = e, hf = e.hf; c.translate(0, 44);
+  const tw = (k) => { const u = (t * 0.45 + k + e.bo * 0.4) % 3.1; return u < 0.22 ? Math.sin(u / 0.22 * Math.PI) * 0.13 : 0; };
+  const ear = [-1, 1].map((sx, i) => {
+    const a = spr(r, 'e' + i, e.sad ? sx * 0.5 : o.oops ? sx * 0.34 : -e.go * 0.1 - clamp(e.vy / 1100, -0.16, 0.16), 120, 0.7) + tw(i * 1.3) * sx, w = 1 - 0.13 * hf * sx, k = Math.cos(a), n = Math.sin(a);
+    const base = (x, y) => [x * w - hf * 5, y], q = (x, y) => { const X = (x - sx * 46), Y = y + 88; return base(sx * 46 + X * k - Y * n, -88 + X * n + Y * k); };
+    return { out: base(sx * 68, -76), o1: q(sx * 76, -110), tip: q(sx * 63, -142), i1: q(sx * 43, -128), inn: base(sx * 21, -106), po: q(sx * 64, -86), pt: q(sx * 62.5, -128), pi: q(sx * 36, -101), po1: q(sx * 70, -108), pi1: q(sx * 47, -118) };
   });
-  const face = () => smooth(c, [[-74, -38], [-60, -84], [-28, -101], [6, -103], [42, -97], [68, -74], [77, -36], [58, -4], [22, 11], [-14, 11], [-56, -4]].map(([a, b]) => [a * (1 - 0.06 * e.hf * Math.sign(a)), b]));
-  c.strokeStyle = EDGE; c.lineWidth = 4; c.beginPath(); face(); c.stroke();
-  paint(c, face, B, [rad(6, -64, 130, 'rgba(255,255,255,0)', SH, 62)]);
-  const X = e.hf * 17 - 3, XM = e.hf * 25 - 3; // yüz baktığı yana kayar
-  if (W0) { c.save(); c.globalAlpha = 0.42; glow(c, -40 + X, -20, 24, 'rgba(250,150,160,1)'); glow(c, 48 + X, -20, 22, 'rgba(250,150,160,1)'); c.restore(); }
-  const bl = (t + e.bo) % 3.7, shut = bl < 0.16 ? Math.sin(bl / 0.16 * Math.PI) : 0, smile = (o.happy && ((t + e.bo) % 5) < 1.6) || o.drink || e.lp > 0.6, lk = Math.sin(t * 0.7 + e.bo) * 2;
-  for (const ex of [-26 + X, 32 + X]) {
-    if (smile) { c.strokeStyle = W0 ? '#3a3050' : '#e4c94a'; c.lineWidth = 5; c.beginPath(); c.moveTo(ex - 15, -44); c.quadraticCurveTo(ex, -62, ex + 15, -44); c.stroke(); continue; }
-    c.save(); c.translate(ex, -49); c.scale(1 - 0.2 * Math.max(0, e.hf * Math.sign(ex - X - 3)), Math.max(0.08, 1 - shut) * (o.oops ? 1.2 : 1));
-    paint(c, () => ell(c, 0, 0, 17, 21), P.eye, [rad(-3, 10, 24, 'rgba(190,255,250,0.75)', 'rgba(10,40,80,0.65)')]);
-    c.fillStyle = '#171a2c'; c.beginPath(); ell(c, 3.5 * e.hf + lk, 1 - (o.pitch || 0) * 3.5, 9.5, 14); c.fill(); c.fillStyle = '#fff'; c.beginPath(); ell(c, 7 + lk * 0.5, -7, 5.5, 6); ell(c, -4 + lk * 0.5, 8, 2.6, 2.6); c.fill();
-    c.strokeStyle = W0 ? '#3a3050' : '#1a1218'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 17, 21, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore();
-    if (e.sad) { const d = ex < 10 ? 1 : -1; c.strokeStyle = W0 ? '#8a7a9a' : '#c9a0a0'; c.lineWidth = 4; c.beginPath(); c.moveTo(ex - 14, -80 + d * 5); c.quadraticCurveTo(ex, -84, ex + 14, -80 - d * 5); c.stroke(); }
-  }
-  if (e.sad) { const u = (t * 0.45) % 1; c.fillStyle = `rgba(120,190,255,${0.9 * (1 - u)})`; c.beginPath(); ell(c, -30 + X, -26 + u * 34, 5, 8); c.fill(); }
-  c.fillStyle = '#ee8a96'; c.beginPath(); c.moveTo(-6 + XM, -25); c.quadraticCurveTo(3 + XM, -30, 12 + XM, -25); c.quadraticCurveTo(8 + XM, -16, 3 + XM, -15); c.quadraticCurveTo(-2 + XM, -16, -6 + XM, -25); c.fill();
-  const mo = o.oops ? 14 : e.talk * 17; if (mo > 2) paint(c, () => { c.moveTo(-10 + XM, -9); c.quadraticCurveTo(3 + XM, -5, 16 + XM, -9); c.quadraticCurveTo(13 + XM, -4 + mo, 3 + XM, -3 + mo); c.quadraticCurveTo(-7 + XM, -4 + mo, -10 + XM, -9); }, '#9a3a4a', [rad(3 + XM, mo, 12, 'rgba(250,150,160,1)', 'rgba(250,150,160,0)')]);
+  const [L, R] = ear, mix = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], wx = (x, y) => [x * (1 - 0.05 * hf * Math.sign(x)) + hf * 2, y], ruf = spr(r, 'ru', clamp(e.vy / 90, -5, 5), 90, 0.5);
+  const Q = (a, b) => c.quadraticCurveTo(a[0], a[1], b[0], b[1]), tipQ = (a, tip, b) => { c.lineTo(...mix(tip, a, 0.09)); Q(tip, mix(tip, b, 0.09)); };
+  const face = () => {
+    c.moveTo(...wx(2, 18)); Q(wx(-30, 18), wx(-50, 7)); Q(wx(-60, 2), wx(-65, -4)); Q(wx(-71, -3), wx(-79, -5 + ruf)); Q(wx(-75, -11), wx(-75, -16)); Q(wx(-81, -18), wx(-87, -23 + ruf)); Q(wx(-82, -29), wx(-81, -37)); Q(wx(-81, -58), L.out);
+    Q(L.o1, mix(L.tip, L.o1, 0.12)); Q(L.tip, mix(L.tip, L.i1, 0.16)); Q(L.i1, L.inn);
+    const h = hf * 6; Q([-12 + h, -110], [-7 + h, -111]); Q([-2 + h, -113], [3 + h, -121 - ruf * 0.5]); Q([5 + h, -115], [8 + h, -112]); Q([12 + h, -113], [17 + h, -117 - ruf * 0.4]); Q([17 + h, -111], R.inn);
+    Q(R.i1, mix(R.tip, R.i1, 0.16)); Q(R.tip, mix(R.tip, R.o1, 0.12)); Q(R.o1, R.out);
+    Q(wx(83, -58), wx(83, -37)); Q(wx(84, -29), wx(89, -23 + ruf)); Q(wx(83, -18), wx(77, -16)); Q(wx(77, -11), wx(81, -5 + ruf)); Q(wx(73, -3), wx(67, -4)); Q(wx(62, 2), wx(52, 7)); Q(wx(34, 18), wx(2, 18)); c.closePath();
+  };
+  c.lineCap = c.lineJoin = 'round'; c.strokeStyle = EDGE; c.lineWidth = 5.6; c.beginPath(); face(); c.stroke();
+  paint(c, face, B, [rad(4, -66, 150, 'rgba(255,255,255,0)', SH, 74)]);
+  // kulak içi: dibe doğru tüye karışır
+  for (const E of ear) { const g = c.createLinearGradient(E.pt[0], E.pt[1], (E.po[0] + E.pi[0]) / 2, (E.po[1] + E.pi[1]) / 2 + 3), pk = W0 ? '#f0a096' : P.ear, m = /^#(..)(..)(..)$/.exec(pk).slice(1).map((h) => parseInt(h, 16)).join(','); g.addColorStop(0, `rgba(${m},1)`); g.addColorStop(0.62, `rgba(${m},0.95)`); g.addColorStop(1, `rgba(${m},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(...E.po); Q(E.po1, mix(E.pt, E.po1, 0.14)); Q(E.pt, mix(E.pt, E.pi1, 0.18)); Q(E.pi1, E.pi); Q(mix(E.pi, E.po, 0.5), E.po); c.fill(); }
+  const X = hf * 18 - 1, XM = hf * 26 - 3; // yüz baktığı yana kayar
+  if (W0) { c.save(); c.globalAlpha = 0.42; glow(c, -46 + X, -13, 23, 'rgba(250,150,150,1)'); glow(c, 52 + X, -13, 21, 'rgba(250,150,150,1)'); c.restore(); }
+  const bl = (t + e.bo) % 3.7, shut = bl < 0.18 ? Math.sin(bl / 0.18 * Math.PI) : 0, smile = (o.happy && ((t + e.bo) % 5) < 1.6) || o.drink || e.lp > 0.6, lk = Math.sin(t * 0.7 + e.bo) * 1.6, INK = W0 ? '#4a332e' : '#120c12';
+  [-31, 34].forEach((ex0, i) => {
+    const sx = i ? 1 : -1, ex = ex0 + X, nar = 1 - 0.17 * Math.max(0, hf * sx), by = (e.sad ? -78 : o.oops ? -86 : -80) - e.talk * 3;
+    c.strokeStyle = W0 ? '#c79f86' : '#7a6a70'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(ex - 9 * nar, by + (e.sad ? sx * -5 : sx * -1 + 2)); c.quadraticCurveTo(ex, by - 4, ex + 9 * nar, by + (e.sad ? sx * 5 : sx + 2)); c.stroke();
+    if (smile) { c.strokeStyle = W0 ? INK : '#e4c94a'; c.lineWidth = 5; c.beginPath(); c.moveTo(ex - 17 * nar, -37); c.quadraticCurveTo(ex, -60, ex + 17 * nar, -37); c.stroke(); return; }
+    c.save(); c.translate(ex, -44); c.scale(nar, Math.max(0.07, 1 - shut) * (o.oops ? 1.13 : 1));
+    c.fillStyle = '#fffdf8'; c.beginPath(); ell(c, 0, 0, 21, 24); c.fill();
+    c.save(); c.beginPath(); ell(c, 0, 0, 21, 24); c.clip(); const ix = 4.5 * hf + lk, iy = 1 - (o.pitch || 0) * 4;
+    paint(c, () => ell(c, ix, iy, 18, 20.5), W0 ? '#4bb4d8' : P.eye, [W0 ? rad(ix - 1, iy + 9, 25, 'rgba(205,255,250,0.85)', 'rgba(20,90,140,0.42)') : rad(ix - 1, iy + 9, 25, 'rgba(255,250,190,0.8)', 'rgba(120,80,0,0.4)')]);
+    c.fillStyle = '#171a2c'; c.beginPath(); ell(c, ix + 0.8 * hf, iy, 10, 12); c.fill(); c.fillStyle = '#fff'; c.beginPath(); ell(c, ix + 6, iy - 8, 6, 6.6); ell(c, ix - 6, iy + 8, 3, 3); c.fill();
+    c.fillStyle = 'rgba(70,40,50,0.16)'; c.beginPath(); c.ellipse(0, -21, 24, 11, 0, 0, 7); c.fill(); c.restore();
+    c.strokeStyle = W0 ? 'rgba(122,86,68,0.9)' : INK; c.lineWidth = 2; c.beginPath(); ell(c, 0, 0, 21, 24); c.stroke(); c.strokeStyle = INK; c.lineWidth = 3.4; c.beginPath(); c.ellipse(0, 0, 21, 24, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+    c.restore();
+  });
+  if (e.sad) { const u = (t * 0.45) % 1; c.fillStyle = `rgba(120,190,255,${0.9 * (1 - u)})`; c.beginPath(); ell(c, -34 + X, -18 + u * 30, 5, 8); c.fill(); }
+  paint(c, () => { c.moveTo(-6.5 + XM, -23); c.quadraticCurveTo(3 + XM, -28, 12.5 + XM, -23); c.quadraticCurveTo(10 + XM, -15, 3 + XM, -13.5); c.quadraticCurveTo(-4 + XM, -15, -6.5 + XM, -23); }, '#f08a80', [rad(XM, -23, 12, 'rgba(255,225,215,0.85)', 'rgba(200,70,70,0.3)')]);
+  const mo = o.oops ? 14 : Math.max(e.talk * 17, o.happy && !o.drink ? 8 : 0); if (mo > 2) paint(c, () => { c.moveTo(-10 + XM, -8); c.quadraticCurveTo(3 + XM, -4, 16 + XM, -8); c.quadraticCurveTo(13 + XM, -4 + mo, 3 + XM, -3 + mo); c.quadraticCurveTo(-7 + XM, -4 + mo, -10 + XM, -8); }, '#a8434c', [rad(3 + XM, mo, 12, 'rgba(250,150,160,1)', 'rgba(250,150,160,0)')]);
   if (o.lips && !e.talk && !o.oops && !o.drink) { const a = Math.sin(t * 4.6), tx = 3 + XM + a * 17, ty = -5 - Math.abs(a) * 8; paint(c, () => ell(c, tx, ty, 11, 7.5, a * 0.7), '#f07a8c', [rad(tx - 3, ty - 3, 14, 'rgba(255,210,215,0.8)', 'rgba(170,40,70,0.35)')]); }
   if (o.lips || o.drink) for (const [dx, dy, q] of [[-17, 0, 5.5], [25, 1, 4.6], [6, 12, 5]]) { c.fillStyle = '#fffef8'; c.strokeStyle = 'rgba(120,150,200,0.75)'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(dx + XM, dy - q * 1.7); c.quadraticCurveTo(dx + XM + q * 1.4, dy + q, dx + XM, dy + q); c.quadraticCurveTo(dx + XM - q * 1.4, dy + q, dx + XM, dy - q * 1.7); c.fill(); c.stroke(); }
   if (o.lick > 0.02) { const L = o.lick * 46; paint(c, () => { c.moveTo(-8 + XM, -8); c.lineTo(-8 + XM, -8 + L); c.arc(3 + XM, -8 + L, 11, Math.PI, 0, true); c.lineTo(14 + XM, -8); c.closePath(); }, '#f07a8c', [lin(-9, 0, 20, 0, 'rgba(255,200,210,0.6)', 'rgba(160,40,70,0.4)')]); if (o.lick > 0.6) { c.fillStyle = '#fffaf0'; c.beginPath(); ell(c, 3 + XM, L, 7, 5); c.fill(); } }
-  c.strokeStyle = W0 ? '#7a4a5a' : '#c9a0a0'; c.lineWidth = 3; c.beginPath();
-  if (e.sad && !e.talk) { c.moveTo(-9 + XM, -4); c.quadraticCurveTo(3 + XM, -13, 15 + XM, -4); } else { c.moveTo(3 + XM, -15); c.quadraticCurveTo(-3 + XM, -4, -15 + XM, -9); c.moveTo(3 + XM, -15); c.quadraticCurveTo(9 + XM, -4, 21 + XM, -9); } c.stroke();
-  const wv = spr(r, 'wh', clamp(e.vy / 60, -8, 8), 120, 0.25); c.strokeStyle = 'rgba(130,118,150,0.75)'; c.lineWidth = 1.8; c.beginPath(); for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) { c.moveTo(sx * 34 + XM, -16 + k * 6); c.quadraticCurveTo(sx * 62 + XM, -22 + k * 9, sx * 88 + XM, -15 + k * 13 - wv + Math.sin(t * 2 + k) * 1.5); } c.stroke();
+  c.strokeStyle = W0 ? '#7a4a45' : '#c9a0a0'; c.lineWidth = 3; c.beginPath();
+  if (e.sad && !e.talk) { c.moveTo(-9 + XM, -2); c.quadraticCurveTo(3 + XM, -11, 15 + XM, -2); } else { c.moveTo(3 + XM, -13.5); c.quadraticCurveTo(-1 + XM, -2, -15 + XM, -8); c.quadraticCurveTo(-17 + XM, -9, -18 + XM, -11.5); c.moveTo(3 + XM, -13.5); c.quadraticCurveTo(7 + XM, -2, 21 + XM, -8); c.quadraticCurveTo(23 + XM, -9, 24 + XM, -11.5); } c.stroke();
+  const wv = spr(r, 'wh', clamp(e.vy / 70, -7, 7), 90, 0.5); c.strokeStyle = W0 ? 'rgba(122,92,82,0.7)' : 'rgba(190,175,185,0.6)'; c.lineWidth = 1.7; c.beginPath(); for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) { c.moveTo(sx * 33 + XM + 3, -13 + k * 5); c.quadraticCurveTo(sx * 60 + XM, -20 + k * 7, sx * 92 + XM, -11 + k * 12 - wv + Math.sin(t * 1.6 + k) * 1.2); } c.stroke();
 }
 
 // ====================================================================
